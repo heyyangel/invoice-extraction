@@ -1,4 +1,4 @@
-"""Domain exceptions mapped to HTTP responses in app.api.routes."""
+"""Domain exceptions, mapped to HTTP responses in app.api.routes."""
 from __future__ import annotations
 
 
@@ -25,24 +25,7 @@ class PayloadTooLargeError(InvoiceExtractionError):
 
 
 class NoTextLayerError(InvoiceExtractionError):
-    """Scanned PDF and no usable OCR engine is available."""
+    """Scanned PDF, and no usable OCR engine is available."""
 
     status_code = 422
     code = "no_text_layer"
-
-
-class LLMNotConfiguredError(InvoiceExtractionError):
-    status_code = 503
-    code = "llm_not_configured"
-
-
-class LLMRequestError(InvoiceExtractionError):
-    status_code = 502
-    code = "llm_request_failed"
-
-
-class LLMResponseError(InvoiceExtractionError):
-    """The LLM answered, but not with usable structured data."""
-
-    status_code = 502
-    code = "llm_invalid_response"

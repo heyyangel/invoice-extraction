@@ -48,6 +48,31 @@ class Line:
 
     words: list[Word]
     page_number: int
+    # Lazily built, then reused: the label matcher compares against a
+    # punctuation-free lowercase form of every word, and recomputing that per
+    # candidate label dominated extraction time.
+    _compact: Optional[list[str]] = None
+    _compact_join: Optional[str] = None
+
+    @property
+    def compact_words(self) -> list[str]:
+        if self._compact is None:
+            self._compact = [
+                _COMPACT_RE.sub("", w.text.lower()) for w in self.words
+            ]
+        return self._compact
+
+    @property
+    def compact_join(self) -> str:
+        """All compact words concatenated.
+
+        A label can only match a run of consecutive words, and the span search
+        joins them without separators -- so any real match is a substring of
+        this. One ``in`` test rejects most labels before the quadratic scan.
+        """
+        if self._compact_join is None:
+            self._compact_join = "".join(self.compact_words)
+        return self._compact_join
 
     @property
     def text(self) -> str:
@@ -105,6 +130,9 @@ class Line:
         return out
 
 
+_COMPACT_RE = re.compile(r"[^a-z0-9]+")
+
+
 @dataclass(slots=True)
 class PageLayout:
     number: int           # 1-based
@@ -112,6 +140,8 @@ class PageLayout:
     height: float
     lines: list[Line]
     source: TextSource = "text_layer"
+    # Per-page scratch space for memoised lookups (see parties._anchor_positions).
+    cache: dict = field(default_factory=dict)
 
     @property
     def text(self) -> str:

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Extraction System</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <h1>Invoice Extraction System</h1>
+    <span class="hd-meta" id="hdMeta">&mdash;</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel">
+    <form id="form" novalidate>
+      <div class="drop" id="drop" tabindex="0" role="button"
+           aria-label="Choose a PDF or drop one here">
+        <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+        <div class="drop-idle" id="dropIdle">
+          <strong>Drop a PDF here</strong>
+          <span>or click to browse</span>
+        </div>
+        <div class="drop-file" id="dropFile" hidden>
+          <span class="fname" id="fname"></span>
+          <span class="fsize" id="fsize"></span>
+          <button type="button" class="link" id="clear">Remove</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <fieldset class="seg">
+          <legend>Method</legend>
+          <label><input type="radio" name="method" value="deterministic" checked><span>Deterministic</span></label>
+          <label><input type="radio" name="method" value="llm"><span>LLM</span></label>
+          <label><input type="radio" name="method" value="both"><span>Both</span></label>
+        </fieldset>
+        <button type="submit" class="btn" id="submit" disabled>Extract Invoice</button>
+      </div>
+      <p class="err" id="formErr" hidden></p>
+    </form>
+  </section>
+
+  <section id="results" class="results" hidden></section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

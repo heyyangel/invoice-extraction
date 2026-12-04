@@ -21,24 +21,11 @@ class Settings(BaseSettings):
 
     # --- OCR -----------------------------------------------------------
     # "auto" picks the first engine that imports successfully.
-    ocr_engine: Literal["auto", "rapidocr", "tesseract", "none"] = "auto"
+    ocr_engine: Literal["auto", "tesseract", "rapidocr", "none"] = "auto"
     ocr_dpi: int = 300
-    # A page whose text layer has fewer characters than this is treated as
+    # A page whose text layer yields fewer characters than this is treated as
     # scanned and routed through OCR.
     scanned_char_threshold: int = 200
-
-    # --- LLM (Flow 2) ---------------------------------------------------
-    llm_provider: Literal["gemini"] = "gemini"
-    gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
-    llm_timeout_seconds: float = 120.0
-    llm_max_retries: int = 2
-    # Gemini accepts PDFs inline up to ~20MB; larger ones go via the Files API.
-    llm_inline_limit_bytes: int = 15 * 1024 * 1024
-
-    @property
-    def llm_configured(self) -> bool:
-        return bool(self.gemini_api_key)
 
 
 @lru_cache

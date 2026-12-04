@@ -159,6 +159,14 @@ DESTINATION_LABELS = (
 )
 PLACE_OF_SUPPLY_LABELS = ("place of supply", "supply to", "state of supply")
 
+# Some layouts carry the goods description and HSN as *header* fields rather
+# than as table columns -- the table there lists e-way-bill movements instead.
+GOODS_DESCRIPTION_LABELS = (
+    "description of goods", "description", "commodity", "material",
+    "product description", "goods",
+)
+HSN_LABELS = ("hsn code", "hsn/sac", "hsn sac", "hsn", "sac code", "sac")
+
 IRN_LABELS = ("irn no", "irn", "e-invoice irn", "einvoice irn")
 ACK_NO_LABELS = ("ack no", "ack. no", "acknowledgement no", "e -invoice ack. no", "e-invoice ack no")
 ACK_DATE_LABELS = ("ack date", "ack. date", "ack dt", "e -invoice ack. dt", "e-invoice ack dt")
@@ -251,24 +259,31 @@ _ALL_LABELS: tuple[str, ...] = tuple({
 })
 
 
+_COMPACT_RE = re.compile(r"[^a-z0-9]+")
+
+# Normalised once at import rather than per call.
+_LABEL_KEYS: frozenset[str] = frozenset(
+    _COMPACT_RE.sub("", lb.lower()) for lb in _ALL_LABELS
+) - {""}
+_LABEL_PREFIXES: tuple[str, ...] = tuple(
+    sorted({k for k in _LABEL_KEYS if len(k) >= 4})
+)
+
+
 def is_label_text(text: str) -> bool:
     """True when a string is a field caption rather than a field value."""
-    key = re.sub(r"[^a-z0-9]", "", (text or "").lower())
+    key = _COMPACT_RE.sub("", (text or "").lower())
     if not key:
         return True
-    return any(key == re.sub(r"[^a-z0-9]", "", lb.lower()) for lb in _ALL_LABELS)
+    return key in _LABEL_KEYS
 
 
 def starts_with_label(text: str) -> bool:
     """True when a string *begins* with a caption, e.g. "Other References"."""
-    key = re.sub(r"[^a-z0-9]", "", (text or "").lower())
+    key = _COMPACT_RE.sub("", (text or "").lower())
     if not key:
         return True
-    for label in _ALL_LABELS:
-        lb = re.sub(r"[^a-z0-9]", "", label.lower())
-        if len(lb) >= 4 and key.startswith(lb):
-            return True
-    return False
+    return key.startswith(_LABEL_PREFIXES)
 
 
 # "For, VASUKI GLOBAL INDUSTRIES LIMITED" above the authorised signature is a

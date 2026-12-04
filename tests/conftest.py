@@ -9,7 +9,7 @@ if str(ROOT) not in sys.path:
 
 SAMPLES = ROOT / "invoice_pdfs"
 
-# Sample PDFs that have a usable text layer. The two scanned files are
+# Sample PDFs that carry a usable text layer. The two scanned files are
 # exercised separately and skipped when no OCR engine is installed.
 TEXT_LAYER_SAMPLES = [
     "6934.pdf",
@@ -27,13 +27,6 @@ TEXT_LAYER_SAMPLES = [
 SCANNED_SAMPLES = ["13203.pdf", "highlighted.pdf"]
 
 
-@pytest.fixture(scope="session")
-def samples_dir() -> Path:
-    if not SAMPLES.is_dir():
-        pytest.skip("sample invoice_pdfs/ directory is not present")
-    return SAMPLES
-
-
 def read_sample(name: str) -> bytes:
     path = SAMPLES / name
     if not path.is_file():
@@ -41,14 +34,36 @@ def read_sample(name: str) -> bytes:
     return path.read_bytes()
 
 
-@pytest.fixture(params=TEXT_LAYER_SAMPLES)
-def text_layer_pdf(request) -> tuple[str, bytes]:
-    return request.param, read_sample(request.param)
-
-
 @pytest.fixture(scope="session")
 def no_ocr_settings():
     """Settings with OCR disabled, so unit tests never load an OCR model."""
     from app.config import Settings
 
-    return Settings(ocr_engine="none", gemini_api_key=None)
+    return Settings(ocr_engine="none")
+
+
+# Each sample is extracted ONCE per session and the result reused across the
+# assertions below. Re-extracting per assertion was both slow and unstable:
+# MuPDF is a native library, and opening ~100 documents in a single process
+# intermittently faulted on this platform.
+_cache: dict[str, object] = {}
+
+
+@pytest.fixture(params=TEXT_LAYER_SAMPLES)
+def extraction(request, no_ocr_settings):
+    from app.extraction.deterministic import pipeline
+
+    name = request.param
+    if name not in _cache:
+        _cache[name] = pipeline.extract(
+            read_sample(name), filename=name, settings=no_ocr_settings
+        )
+    return name, _cache[name]
+
+
+@pytest.fixture
+def document(extraction):
+    """The single invoice document extracted from a sample."""
+    name, result = extraction
+    assert result.invoices, f"{name}: nothing extracted"
+    return name, result.invoices[0]

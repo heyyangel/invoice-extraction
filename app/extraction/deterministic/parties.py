@@ -392,7 +392,11 @@ def _letterhead_party(page: PageLayout, doc_gstins: list[GstinHit]) -> Party:
 
 def _anchor_positions(page: PageLayout) -> list[LabelHit]:
     """Every party anchor on a page, used to derive column boundaries."""
-    return find_label([page], _ALL_ANCHORS, all_per_line=True)
+    hits = page.cache.get("party_anchors")
+    if hits is None:
+        hits = find_label([page], _ALL_ANCHORS, all_per_line=True)
+        page.cache["party_anchors"] = hits
+    return hits
 
 
 _ALL_ANCHORS = tuple(

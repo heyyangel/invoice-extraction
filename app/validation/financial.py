@@ -11,7 +11,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Optional
 
-from app.schemas.invoice import Invoice, ValidationIssue
+from app.schemas.invoice import InvoiceDocument, ValidationIssue
 
 # Rupee tolerance. Invoices routinely round each component to two decimals and
 # then round the total to the nearest rupee, so sub-rupee drift is expected.
@@ -35,7 +35,7 @@ def _issue(
     )
 
 
-def validate_invoice(invoice: Invoice) -> list[ValidationIssue]:
+def validate_invoice(invoice: InvoiceDocument) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
     issues.extend(_check_line_amounts(invoice))
     issues.extend(_check_taxable_amount(invoice))
@@ -45,9 +45,9 @@ def validate_invoice(invoice: Invoice) -> list[ValidationIssue]:
     return issues
 
 
-def _check_line_amounts(invoice: Invoice) -> list[ValidationIssue]:
+def _check_line_amounts(invoice: InvoiceDocument) -> list[ValidationIssue]:
     issues = []
-    for index, item in enumerate(invoice.line_items, start=1):
+    for index, item in enumerate(invoice.items, start=1):
         if item.quantity is None or item.rate is None or item.amount is None:
             continue
         expected = (item.quantity * item.rate).quantize(Decimal("0.01"))
@@ -61,9 +61,9 @@ def _check_line_amounts(invoice: Invoice) -> list[ValidationIssue]:
     return issues
 
 
-def _check_taxable_amount(invoice: Invoice) -> list[ValidationIssue]:
+def _check_taxable_amount(invoice: InvoiceDocument) -> list[ValidationIssue]:
     taxable = invoice.totals.taxable_amount
-    amounts = [item.amount for item in invoice.line_items if item.amount is not None]
+    amounts = [item.amount for item in invoice.items if item.amount is not None]
     if taxable is None or not amounts:
         return []
     expected = sum(amounts)
@@ -77,7 +77,7 @@ def _check_taxable_amount(invoice: Invoice) -> list[ValidationIssue]:
     return []
 
 
-def _check_grand_total(invoice: Invoice) -> list[ValidationIssue]:
+def _check_grand_total(invoice: InvoiceDocument) -> list[ValidationIssue]:
     totals, taxes = invoice.totals, invoice.taxes
     if totals.grand_total is None:
         return []
@@ -104,7 +104,7 @@ def _check_grand_total(invoice: Invoice) -> list[ValidationIssue]:
     return []
 
 
-def _check_gstin_consistency(invoice: Invoice) -> list[ValidationIssue]:
+def _check_gstin_consistency(invoice: InvoiceDocument) -> list[ValidationIssue]:
     """A GSTIN embeds the PAN at positions 3-12 and the state code at 1-2."""
     issues = []
     for role, party in (("seller", invoice.seller), ("buyer", invoice.buyer)):
@@ -142,16 +142,16 @@ def _check_gstin_consistency(invoice: Invoice) -> list[ValidationIssue]:
 # Fields whose absence usually means the layout was not understood, rather
 # than that the invoice genuinely lacks them.
 _REQUIRED = (
-    ("invoice_number", lambda i: i.invoice_number),
-    ("invoice_date", lambda i: i.invoice_date),
+    ("invoice.number", lambda i: i.invoice.number),
+    ("invoice.date", lambda i: i.invoice.date),
     ("seller_gstin", lambda i: i.seller.gstin),
     ("buyer_gstin", lambda i: i.buyer.gstin),
     ("grand_total", lambda i: i.totals.grand_total),
-    ("line_items", lambda i: i.line_items or None),
+    ("items", lambda i: i.items or None),
 )
 
 
-def _check_required_fields(invoice: Invoice) -> list[ValidationIssue]:
+def _check_required_fields(invoice: InvoiceDocument) -> list[ValidationIssue]:
     missing = [name for name, getter in _REQUIRED if getter(invoice) is None]
     if not missing:
         return []

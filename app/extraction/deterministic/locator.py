@@ -39,17 +39,33 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", fix_ligatures(text or "")).strip().lower()
 
 
+_COMPACT_RE = re.compile(r"[^a-z0-9]+")
+_target_cache: dict[str, str] = {}
+
+
+def _label_target(label: str) -> str:
+    """Punctuation-free form of a label, memoised across calls."""
+    target = _target_cache.get(label)
+    if target is None:
+        target = _COMPACT_RE.sub("", fix_ligatures(label or "").lower())
+        _target_cache[label] = target
+    return target
+
+
 def _label_token_span(line: Line, label: str) -> Optional[tuple[int, int]]:
     """Index range of the words forming ``label`` on ``line``, if present.
 
-    Matching is done on a normalised join so that spacing and punctuation in
-    the PDF ("E - Way Bill No.", "E-Way Bill No.") both hit the same synonym.
+    Matching is done on a punctuation-free join so that spacing and
+    punctuation in the PDF ("E - Way Bill No.", "E-Way Bill No.") both hit the
+    same synonym. Both sides are memoised: this runs for every label against
+    every line, and recomputing the normalisation each time made extraction
+    roughly two orders of magnitude slower than it needed to be.
     """
-    target = re.sub(r"[^a-z0-9]", "", _normalize(label))
-    if not target:
+    target = _label_target(label)
+    if not target or target not in line.compact_join:
         return None
 
-    compact: list[str] = [re.sub(r"[^a-z0-9]", "", _normalize(w.text)) for w in line.words]
+    compact = line.compact_words
     for start in range(len(compact)):
         buf = ""
         for end in range(start, len(compact)):

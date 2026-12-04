@@ -32,6 +32,9 @@ class Column:
     x0: float
     x1: float
     centre: float
+    # The header cell's own text. "Weight(MT)" and "Rate(PMT)" carry the unit
+    # of measure in the caption rather than in the data cells.
+    header_text: str = ""
 
 
 @dataclass(slots=True)
@@ -45,22 +48,40 @@ class TableHeader:
         return next((c for c in self.columns if c.key == key), None)
 
 
+# Built once at import: normalised synonym -> canonical column key, plus the
+# same pairs as a list for the prefix pass. Rebuilding these per header cell
+# cost more than the rest of table detection put together.
+_EXACT_SYNONYMS: dict[str, str] = {}
+_PREFIX_SYNONYMS: list[tuple[str, str]] = []
+for _canonical, _synonyms in P.COLUMN_SYNONYMS.items():
+    for _synonym in _synonyms:
+        _key = normalize_key(_synonym)
+        if not _key:
+            continue
+        _EXACT_SYNONYMS.setdefault(_key, _canonical)
+        if len(_key) >= 3:
+            _PREFIX_SYNONYMS.append((_key, _canonical))
+
+_match_cache: dict[str, Optional[str]] = {}
+
+
 def _match_column(text: str) -> Optional[str]:
     """Map a header cell's text to a canonical column key."""
     key = normalize_key(fix_ligatures(text))
     if not key:
         return None
-    for canonical, synonyms in P.COLUMN_SYNONYMS.items():
-        for synonym in synonyms:
-            if key == normalize_key(synonym):
-                return canonical
-    # Prefix match catches "Amount (Rs.)" and "Quantity(MT)".
-    for canonical, synonyms in P.COLUMN_SYNONYMS.items():
-        for synonym in synonyms:
-            syn = normalize_key(synonym)
-            if len(syn) >= 3 and (key.startswith(syn) or syn.startswith(key) and len(key) >= 3):
-                return canonical
-    return None
+    if key in _match_cache:
+        return _match_cache[key]
+
+    result = _EXACT_SYNONYMS.get(key)
+    if result is None:
+        # Prefix match catches "Amount (Rs.)" and "Quantity(MT)".
+        for synonym, canonical in _PREFIX_SYNONYMS:
+            if key.startswith(synonym) or (len(key) >= 3 and synonym.startswith(key)):
+                result = canonical
+                break
+    _match_cache[key] = result
+    return result
 
 
 def find_table_header(page: PageLayout) -> Optional[TableHeader]:
@@ -104,7 +125,9 @@ def _columns_from_line(line: Line) -> list[Column]:
     for text, x0, x1 in line.cells(gap=5.0):
         key = _match_column(text)
         if key and not any(c.key == key for c in columns):
-            columns.append(Column(key=key, x0=x0, x1=x1, centre=(x0 + x1) / 2))
+            columns.append(Column(
+                key=key, x0=x0, x1=x1, centre=(x0 + x1) / 2, header_text=text
+            ))
     return columns
 
 
@@ -123,7 +146,10 @@ def _resolve_bounds(columns: list[Column], page_width: float) -> list[Column]:
             page_width if index == len(columns) - 1
             else (column.x1 + columns[index + 1].x0) / 2
         )
-        resolved.append(Column(key=column.key, x0=left, x1=right, centre=column.centre))
+        resolved.append(Column(
+            key=column.key, x0=left, x1=right, centre=column.centre,
+            header_text=column.header_text,
+        ))
     return resolved
 
 
@@ -236,6 +262,17 @@ def _row_to_item(line: Line, header: TableHeader) -> LineItem:
     if unit_text and not item.unit:
         unit = P.UNIT_RE.search(unit_text)
         item.unit = unit.group(1).upper() if unit else (squeeze(unit_text) or None)
+
+    if item.unit is None:
+        # "Weight(MT)" / "Rate(PMT)" put the unit in the caption.
+        for key in ("quantity", "unit", "rate"):
+            column = header.column(key)
+            if column is None:
+                continue
+            found = P.UNIT_RE.search(column.header_text)
+            if found:
+                item.unit = found.group(1).upper()
+                break
 
     item.rate = parse_decimal(_strip_unit(_cell(line, header, "rate") or ""))
     item.amount = parse_decimal(_strip_unit(_cell(line, header, "amount") or ""))

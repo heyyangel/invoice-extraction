@@ -1,60 +1,52 @@
-"""Run the deterministic pipeline over every sample PDF and summarise."""
+"""Run the deterministic pipeline over the sample PDFs and summarise."""
 import io, json, os, sys, traceback
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 sys.path.insert(0, os.getcwd())
 
 from app.extraction.deterministic import pipeline
 
-SRC = "invoice_pdfs"
-OUT = "outputs/deterministic"
+SRC, OUT = "invoice_pdfs", "outputs"
 os.makedirs(OUT, exist_ok=True)
 only = sys.argv[1] if len(sys.argv) > 1 else None
 
-rows = []
 for fn in sorted(os.listdir(SRC)):
     if not fn.lower().endswith(".pdf"):
         continue
     if only and only.lower() not in fn.lower():
         continue
-    path = os.path.join(SRC, fn)
     try:
-        result = pipeline.extract(open(path, "rb").read(), filename=fn)
+        result = pipeline.extract(open(os.path.join(SRC, fn), "rb").read(), filename=fn)
     except Exception as exc:
-        rows.append({"file": fn, "ERROR": f"{type(exc).__name__}: {exc}"})
+        print(json.dumps({"file": fn, "ERROR": f"{type(exc).__name__}: {exc}"}))
         traceback.print_exc()
         continue
-    payload = result.model_dump(mode="json")
-    with open(os.path.join(OUT, fn + ".json"), "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, ensure_ascii=False)
-    for inv in result.invoices:
-        rows.append({
-            "file": fn,
-            "pages": result.meta.page_count,
-            "src": result.meta.text_source,
-            "inv_no": inv.invoice_number,
-            "date": inv.invoice_date,
-            "seller": (inv.seller.name or "")[:28],
-            "s_gstin": inv.seller.gstin,
-            "buyer": (inv.buyer.name or "")[:28],
-            "b_gstin": inv.buyer.gstin,
-            "po": inv.purchase_order.number,
-            "items": len(inv.line_items),
-            "hsn": inv.line_items[0].hsn_sac if inv.line_items else None,
-            "qty": str(inv.line_items[0].quantity) if inv.line_items else None,
-            "rate": str(inv.line_items[0].rate) if inv.line_items else None,
-            "amt": str(inv.line_items[0].amount) if inv.line_items else None,
-            "taxable": str(inv.totals.taxable_amount),
-            "cgst": str(inv.taxes.cgst.amount),
-            "sgst": str(inv.taxes.sgst.amount),
-            "igst": str(inv.taxes.igst.amount),
-            "cess": str(inv.taxes.compensation_cess.amount),
-            "tcs": str(inv.taxes.tcs.amount),
-            "round": str(inv.totals.round_off),
-            "grand": str(inv.totals.grand_total),
-            "vehicle": inv.transport.vehicle_number,
-            "eway": inv.transport.eway_bill_number,
-            "issues": "; ".join(i.check for i in result.validation),
-        })
 
-for r in rows:
-    print(json.dumps(r, ensure_ascii=False))
+    with open(os.path.join(OUT, fn + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(result.model_dump(mode="json"), fh, indent=2, ensure_ascii=False)
+
+    for d in result.invoices:
+        it = d.items[0] if d.items else None
+        print(json.dumps({
+            "file": fn, "pages": result.meta.page_count, "src": result.meta.text_source,
+            "no": d.invoice.number, "date": d.invoice.date,
+            "po": d.invoice.purchase_order.number,
+            "seller": d.seller.name, "s_gstin": d.seller.gstin, "s_pan": d.seller.pan,
+            "buyer": d.buyer.name, "b_gstin": d.buyer.gstin,
+            "n_items": len(d.items),
+            "desc": it.description if it else None,
+            "hsn": it.hsn_sac if it else None,
+            "qty": str(it.quantity) if it else None,
+            "unit": it.unit if it else None,
+            "rate": str(it.rate) if it else None,
+            "amt": str(it.amount) if it else None,
+            "taxable": str(d.totals.taxable_amount),
+            "cgst": str(d.taxes.cgst.amount), "sgst": str(d.taxes.sgst.amount),
+            "igst": str(d.taxes.igst.amount), "cess": str(d.taxes.compensation_cess.amount),
+            "tcs": str(d.taxes.tcs.amount), "round": str(d.totals.round_off),
+            "grand": str(d.totals.grand_total),
+            "veh": d.transport.vehicle_number, "eway": d.transport.eway_bill_number,
+            "irn": (d.einvoice.irn or "")[:10] or None,
+            "bank": d.bank_details.ifsc,
+            "pay": d.payment.terms,
+            "issues": "; ".join(i.check for i in result.validation),
+        }, ensure_ascii=False))
