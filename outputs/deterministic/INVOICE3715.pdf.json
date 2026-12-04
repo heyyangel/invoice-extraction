@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "INVOICE3715.pdf",
+    "page_count": 1,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,quantity,rate,serial,truck",
+    "duration_ms": 1778,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "GGLSUK022305172",
+      "invoice_date": "2024-02-08",
+      "raw_invoice_date": "08-Feb-2024",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "TAX INVOICE",
+      "place_of_supply": null,
+      "reverse_charge": null,
+      "seller": {
+        "name": "GREEN GOLD GLOBAL RESOURCES PVT. LTD.",
+        "address": "212, Luxuria Trade Hub, Near VR Mall, New Magdalla, Surat –, 394518, Being the amount of Coal Cost debited to your Account detail as under",
+        "gstin": "24AAICG5558N1Z2",
+        "pan": "AAICG5558N",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "GREEN GOLD GLOBAL RESOURCES PVT. LTD.",
+        "address": "212, Luxuria Trade Hub, Near VR Mall, New Magdalla, Surat – 394518",
+        "gstin": null,
+        "pan": "AAICG5558N",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "SANMATI COAL & COKES PVT LTD.",
+        "address": "B - 507,Synergy Tower, Corporate Road,Prahlad Nagar",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": "463",
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": null,
+          "hsn_sac": null,
+          "quantity": "43.910",
+          "unit": null,
+          "rate": "8000.00",
+          "amount": "351280.00",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "2.50",
+          "amount": "8782.00"
+        },
+        "sgst": {
+          "rate": "2.50",
+          "amount": "8782.00"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": "400.00",
+          "amount": "17564.00"
+        },
+        "tcs": {
+          "rate": "1.00",
+          "amount": "3865.00"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "351280.00",
+        "subtotal": "351280.00",
+        "round_off": null,
+        "grand_total": "386408.00",
+        "amount_in_words": "Rupees Three Lakh Ninety Thousand Two Hundred Seventy Three Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ18AZ3715",
+        "eway_bill_number": "681680630046",
+        "eway_bill_date": null,
+        "transporter_name": "NA LR.No 1105 Date & Time of Removal Of Goods",
+        "lr_rr_number": "1105 Date & Time of Removal Of Goods",
+        "dispatched_from": "KANDLA",
+        "destination": "AHMEDABAD",
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": null,
+        "account_number": null,
+        "ifsc": null,
+        "branch": null
+      },
+      "e_invoice": {
+        "irn": "9cb4bfda4d92808a644a0d998939f9579e7ff847bf6bd65b8ad360caadcf90a9",
+        "ack_number": null,
+        "ack_date": null
+      },
+      "additional_fields": {
+        "payment_due_date": "08-Feb-2024 As Per Bill Date",
+        "vessel": "M.V. MV SUNNY ROYAL 1",
+        "quality": "NON COKING INDONESIAN COA HSN Code",
+        "so_number": "GGLSUK022300463",
+        "basic_rate": "8000.00 PMT",
+        "cin": "U51900MP2020PTC053002.",
+        "entry_no": "SUK042305246"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "severity": "warning",
+      "check": "grand_total_sum",
+      "message": "Taxable amount plus CGST, SGST, IGST, cess, TCS and round-off = 390273.00, but the printed grand total is 386408.00. Both values are reported as extracted; neither was altered.",
+      "expected": "390273.00",
+      "found": "386408.00",
+      "difference": "-3865.00"
+    },
+    {
+      "severity": "info",
+      "check": "missing_fields",
+      "message": "Returned as null because they could not be located: buyer_gstin.",
+      "expected": null,
+      "found": null,
+      "difference": null
+    }
+  ]
+}

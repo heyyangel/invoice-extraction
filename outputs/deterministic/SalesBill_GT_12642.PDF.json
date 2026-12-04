@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "SalesBill_GT_12642.PDF",
+    "page_count": 1,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,gst_percent,hsn,quantity,rate,serial,size",
+    "duration_ms": 822,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "GT/12642",
+      "invoice_date": "2025-12-04",
+      "raw_invoice_date": "04/12/2025",
+      "invoice_type": "DEBIT MEMO",
+      "document_title": "Debit Memo TAX INVOICE Original",
+      "place_of_supply": "Gujarat",
+      "reverse_charge": null,
+      "seller": {
+        "name": "ANGEL RESOURCES PRIVATE LIMITED",
+        "address": "OFFICE NO.711, R K WORLD TOWER, 150 FT RING ROAD, RAJKOT-360006",
+        "gstin": "24ABBCA6392E1ZU",
+        "pan": "ABBCA6392E",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "Sanmati Coal & Cokes Private Limited",
+        "address": "B 507,SYNERGY OPP COMMERCE HOUSE NR, AHMEDABAD, Ahmedabad - 380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "Sanmati Coal & Cokes Private Limited",
+        "address": "B 507,SYNERGY OPP COMMERCE HOUSE NR, AHMEDABAD, Ahmedabad -380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": null,
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": "Coal",
+          "hsn_sac": "27011920",
+          "quantity": "44.230",
+          "unit": null,
+          "rate": "4615.00",
+          "amount": "204121.45",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "9.00",
+          "amount": "18370.93"
+        },
+        "sgst": {
+          "rate": "9.00",
+          "amount": "18370.93"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": null,
+          "amount": null
+        },
+        "tcs": {
+          "rate": null,
+          "amount": "2408.63"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "204121.45",
+        "subtotal": "204121.45",
+        "round_off": "0.06",
+        "grand_total": "243272.00",
+        "amount_in_words": "Two Lakh Forty Three Thousand Two Hundred Seventy Two Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ01ET9786",
+        "eway_bill_number": "602015647061",
+        "eway_bill_date": null,
+        "transporter_name": "SELF",
+        "lr_rr_number": null,
+        "dispatched_from": null,
+        "destination": null,
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": null,
+        "account_number": "311630150000058",
+        "ifsc": "BKID0003116",
+        "branch": null
+      },
+      "e_invoice": {
+        "irn": null,
+        "ack_number": "162522831536297",
+        "ack_date": "2025-12-04"
+      },
+      "additional_fields": {
+        "payment_due_date": "premises.",
+        "udyam": "UDYAM-GJ-20-0212553"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": []
+}

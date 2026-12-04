@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "Sales_2946.pdf",
+    "page_count": 2,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,hsn,quantity,rate,serial,unit",
+    "duration_ms": 2764,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "2946",
+      "invoice_date": "2025-06-05",
+      "raw_invoice_date": "5-Jun-25",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "TAX INVOICE e-Invoice",
+      "place_of_supply": null,
+      "reverse_charge": null,
+      "seller": {
+        "name": "HONESTFALCON RESOURCES PVT LTD (JAMNAGAR) Invoice No. e-Way Bill No. Dated",
+        "address": "R.S 78/3, Plot No .58,59,60,61,Khijadiya Highway, 2946 671916076135 5-Jun-25, Landmark.- Oppsite Suraj Cotton Mill, Delivery Note Mode/Terms of Payment",
+        "gstin": "24AAGCH8484E1ZF",
+        "pan": "AAGCH8484E",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED",
+        "address": "B 507, SYNERGY OPP COMMERCE HOUSE, NR VODAPHONE CORPORATE ROAD, PRAHLAD NAGAR AHMEDABAD, Gujarat",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED Dispatched through Destination",
+        "address": "B NR 507, VODAPHONE SYNERGY OPP CORPORATE COMMERCE ROAD, HOUSE SELF AHMEDABAD, PRAHLAD NAGAR AHMEDABAD, Gujarat Bill of Lading/LR-RR No. Motor Vehicle No., dt. 5-Jun-25 GJ03BV6580",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": null,
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": "Coal (Indonesia)",
+          "hsn_sac": "27011920",
+          "quantity": "40.210",
+          "unit": "MTS",
+          "rate": "4450.00",
+          "amount": "178934.50",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "2.5",
+          "amount": "4473.36"
+        },
+        "sgst": {
+          "rate": "2.5",
+          "amount": "4473.36"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": "400",
+          "amount": "16084.00"
+        },
+        "tcs": {
+          "rate": "1",
+          "amount": "2040.00"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "178934.50",
+        "subtotal": "178934.50",
+        "round_off": "0.22",
+        "grand_total": "206005.00",
+        "amount_in_words": "INR Two Lakh Six Thousand Five Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ03BV6580",
+        "eway_bill_number": "671916076135",
+        "eway_bill_date": "2025-06-05",
+        "transporter_name": "SELF",
+        "lr_rr_number": "dt. 5-Jun-25",
+        "dispatched_from": "NAVLAKHI PORT, NAVLAKHI, GUJARAT NAVLAKHI Gujarat",
+        "destination": "AHMEDABAD",
+        "dispatched_through": "SELF",
+        "distance": "234 KM Valid Upto"
+      },
+      "bank_details": {
+        "bank_name": "Details",
+        "account_number": "99953000000006",
+        "ifsc": "HDFC0000131",
+        "branch": "SWIFT Code"
+      },
+      "e_invoice": {
+        "irn": "16547c274ca5c11082b507d06aa702dba80bb0e542f6eadfc6e8991216ec6be8",
+        "ack_number": "162520921739919",
+        "ack_date": "2025-06-05"
+      },
+      "additional_fields": {
+        "approx_distance": "234 KM Valid Upto",
+        "delivery_note": "Reference No. & Date."
+      },
+      "source_pages": [
+        1,
+        2
+      ]
+    }
+  ],
+  "validation": []
+}

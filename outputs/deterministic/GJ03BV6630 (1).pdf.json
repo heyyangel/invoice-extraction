@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "GJ03BV6630 (1).pdf",
+    "page_count": 1,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,hsn,quantity,rate,unit",
+    "duration_ms": 957,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "NV1125018841",
+      "invoice_date": "2025-09-23",
+      "raw_invoice_date": "23-09-2025",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "Tax Invoice Original for Recipient",
+      "place_of_supply": "Gujarat Despatched From Destination To",
+      "reverse_charge": null,
+      "seller": {
+        "name": "AGARWAL COAL CORPORATION PVT. LTD..",
+        "address": "Navrangpura Ahmedabad, 380014,India, E-way Bill No. : 661976015274",
+        "gstin": "24AACCA8468K1ZD",
+        "pan": "AACCA8468K",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": "07926463671"
+      },
+      "buyer": {
+        "name": "Sanmati Coal and Cokes Pvt.Ltd.",
+        "address": "B 507, SYNERGY OPP COMMERCE HOUSE NR VODAPHONE, CORPORATE ROAD PRAHLAD NAGAR Ahmedabad 380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "Your V/A No.",
+        "address": "2. In case of delay payment ,interest will be charged @12% or as per the agreed terms., 3. E & OE, 4. Subject to INDORE Jurisdiction, HO Address : Agarwal House ,5 Yeshwant Colony Indore 452003 MP",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": "Sanmati",
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": null,
+          "description": "Imported Coal",
+          "hsn_sac": "270119",
+          "quantity": "42.910",
+          "unit": "MT",
+          "rate": "4290.00",
+          "amount": "184083.90",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "9.000",
+          "amount": "16567.55"
+        },
+        "sgst": {
+          "rate": "9.000",
+          "amount": "16567.55"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": null,
+          "amount": null
+        },
+        "tcs": {
+          "rate": "1.000",
+          "amount": "2172.19"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "184083.90",
+        "subtotal": "184083.90",
+        "round_off": null,
+        "grand_total": "219391.19",
+        "amount_in_words": null,
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ03BV6630",
+        "eway_bill_number": "661976015274",
+        "eway_bill_date": null,
+        "transporter_name": null,
+        "lr_rr_number": null,
+        "dispatched_from": "NAVLAKHI - GJ",
+        "destination": "Ahmedabad",
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": "DETAILS",
+        "account_number": null,
+        "ifsc": "HDFC0000036",
+        "branch": null
+      },
+      "e_invoice": {
+        "irn": null,
+        "ack_number": "162522079205551",
+        "ack_date": null
+      },
+      "additional_fields": {
+        "cin": "U23109MP2000PTC014351",
+        "delivery_note": "2103626604"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": []
+}

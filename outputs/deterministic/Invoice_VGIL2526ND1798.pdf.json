@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "Invoice_VGIL2526ND1798.pdf",
+    "page_count": 2,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,gst_percent,hsn,quantity,rate,serial,size",
+    "duration_ms": 1931,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "162520593565544",
+      "invoice_date": "2025-05-03",
+      "raw_invoice_date": "03/05/2025",
+      "invoice_type": "INVOICE",
+      "document_title": "e -Invoice ACK. No : e -Invoice ACK. Dt : e -Invoice Cancel Note",
+      "place_of_supply": null,
+      "reverse_charge": null,
+      "seller": {
+        "name": "VASUKI GLOBAL INDUSTRIES LIMITED",
+        "address": "162520593565544 03/05/2025 5:21:00 PM, e-Invoice IRN :, 794d5b4ee2ade10974897f1d9a1ad7d7e6d59c6fbff66ad78ce68050669acb7d, e-WayBill No :, 641899935222, Debit Memo Tax Invoice Original for Receiptant",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": null,
+        "address": null,
+        "gstin": "24AAFCV6687A1Z9",
+        "pan": "AAFCV6687A",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "NAVLAKHI PORT B 507, SYNERGY OPP COMM. HOUSE",
+        "address": "NAVLAKHI PORT NR VODAPHONE CORPO. ROAD, NAVLAKHI PORT Gujarat 363660 AHMEDABAD Gujarat 380015, 3. Goods Details, Tax Rate (C+S+I+Cess+Cess",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": null,
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": "INDONESIAN STEAM COAL",
+          "hsn_sac": "27011920",
+          "quantity": "41.140",
+          "unit": "MTS",
+          "rate": "4750.00",
+          "amount": "195415.00",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        },
+        {
+          "serial_number": null,
+          "description": null,
+          "hsn_sac": null,
+          "quantity": "0.00",
+          "unit": null,
+          "rate": null,
+          "amount": null,
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "2.5",
+          "amount": "4885.38"
+        },
+        "sgst": {
+          "rate": "2.5",
+          "amount": "4885.38"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": "2203",
+          "amount": "16456.00"
+        },
+        "tcs": {
+          "rate": "1",
+          "amount": "2216.42"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "195415.00",
+        "subtotal": "195415.00",
+        "round_off": "-0.18",
+        "grand_total": "223858.00",
+        "amount_in_words": "Rs. Two Lakh Twenty Three Thousand Eight Hundred Fifty Eight Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ03BV6580",
+        "eway_bill_number": "641899935222",
+        "eway_bill_date": "2025-05-03",
+        "transporter_name": "EX PORT",
+        "lr_rr_number": null,
+        "dispatched_from": "NAVLAKHI PORT - 363660",
+        "destination": "AHMEDABAD",
+        "dispatched_through": null,
+        "distance": "223km"
+      },
+      "bank_details": {
+        "bank_name": "Details",
+        "account_number": "2203280000001711",
+        "ifsc": "KVBL0002203",
+        "branch": "SME Rajkot Branch Kalawad Road-Rajkot Branch CGST 2.5% 2.5% 4,885.38"
+      },
+      "e_invoice": {
+        "irn": "794d5b4ee2ade10974897f1d9a1ad7d7e6d59c6fbff66ad78ce68050669acb7d",
+        "ack_number": "162520593565544",
+        "ack_date": "2025-05-03"
+      },
+      "additional_fields": {
+        "payment_terms": "otherwise interest @ 18% will",
+        "approx_distance": "223km"
+      },
+      "source_pages": [
+        1,
+        2
+      ]
+    }
+  ],
+  "validation": []
+}

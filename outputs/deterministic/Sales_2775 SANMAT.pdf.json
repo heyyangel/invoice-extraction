@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "Sales_2775 SANMAT.pdf",
+    "page_count": 2,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,hsn,quantity,rate,serial,unit",
+    "duration_ms": 2214,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "2775",
+      "invoice_date": "2025-06-01",
+      "raw_invoice_date": "1-Jun-25",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "TAX INVOICE e-Invoice",
+      "place_of_supply": null,
+      "reverse_charge": null,
+      "seller": {
+        "name": "HONESTFALCON RESOURCES PVT LTD (JAMNAGAR) Invoice No. e-Way Bill No. Dated",
+        "address": "R.S 78/3, Plot No .58,59,60,61,Khijadiya Highway, 2775 611914184148 1-Jun-25, Landmark.- Oppsite Suraj Cotton Mill, Delivery Note",
+        "gstin": "24AAGCH8484E1ZF",
+        "pan": "AAGCH8484E",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED",
+        "address": "B 507, SYNERGY OPP COMMERCE, HOUSE, NR VODAPHONE CORPORATE, ROAD, PRAHLAD NAGAR AHMEDABAD",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED",
+        "address": "B 507, SYNERGY OPP COMMERCE, HOUSE, NR VODAPHONE CORPORATE, ROAD, PRAHLAD NAGAR AHMEDABAD",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": null,
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": "Coal (Indonesia)",
+          "hsn_sac": "27011920",
+          "quantity": "44.800",
+          "unit": "MTS",
+          "rate": "4500.00",
+          "amount": "201600.00",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "2.5",
+          "amount": "5040.00"
+        },
+        "sgst": {
+          "rate": "2.5",
+          "amount": "5040.00"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": "400",
+          "amount": "17920.00"
+        },
+        "tcs": {
+          "rate": "1",
+          "amount": "2296.00"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "201600.00",
+        "subtotal": "201600.00",
+        "round_off": null,
+        "grand_total": "231896.00",
+        "amount_in_words": "INR Two Lakh Thirty One Thousand Eight Hundred Ninety Six Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ03BZ6663",
+        "eway_bill_number": "611914184148",
+        "eway_bill_date": "2025-06-01",
+        "transporter_name": "SELF",
+        "lr_rr_number": null,
+        "dispatched_from": "NAVLAKHI PORT, NAVLAKHI, GUJARAT NAVLAKHI Gujarat",
+        "destination": "AHMEDABAD",
+        "dispatched_through": "SELF",
+        "distance": "234 KM Valid Upto"
+      },
+      "bank_details": {
+        "bank_name": "Details",
+        "account_number": "99953000000006",
+        "ifsc": "HDFC0000131",
+        "branch": "for"
+      },
+      "e_invoice": {
+        "irn": "5d60f164b9ce54babc06767f992882b6d1540402cc89d2beff3a33b3bd4dbc0c",
+        "ack_number": "162520877834755",
+        "ack_date": "2025-06-01"
+      },
+      "additional_fields": {
+        "approx_distance": "234 KM Valid Upto",
+        "delivery_note": "Reference No. & Date. Other References"
+      },
+      "source_pages": [
+        1,
+        2
+      ]
+    }
+  ],
+  "validation": []
+}

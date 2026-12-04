@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "13203.pdf",
+    "page_count": 1,
+    "scanned_pages": [
+      1
+    ],
+    "text_source": "ocr",
+    "layout_hint": "columns:amount,description,hsn,quantity,rate,serial,unit",
+    "duration_ms": 107074,
+    "model": null,
+    "warnings": [
+      "One or more pages were read by OCR; field accuracy is lower than for pages with a text layer."
+    ]
+  },
+  "invoices": [
+    {
+      "invoice_number": "GJ/TR/013203",
+      "invoice_date": "2025-11-12",
+      "raw_invoice_date": "12/Nov/2025",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "TAX INVOICE",
+      "place_of_supply": "Private Limited",
+      "reverse_charge": false,
+      "seller": {
+        "name": "Place : Ahmedabad",
+        "address": "Reverse Charges : No, Order No. : VERBAL, Order Date : 06/Oct/2025, L.R No. : NA, L.R Dt. 12/Nov/2025, Truck No. GJ03BV6580, Job Order No. : GJ/0484, Transporter Own Vehicle, Payment Terms : 7 Days, CODE Qty Unit Rate Amount (Rs.), 27011920 40.270 MT 5650.00 227526.00, 40.27Φ MT 227526.00, Taxable Value 227525.50",
+        "gstin": "24AACCB2151L1ZY",
+        "pan": "AACCB2151L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "Coal & Cokes Private Limited",
+        "address": "Code : 24, : Gujarat",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "Sanmati Coal & Cokes Private Limited",
+        "address": "Ahmedabad Pin- 380015 (Gujarat), S. No. Description Of Goods HSN, Steam Coal, Total",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": "VERBAL",
+        "date": "2025-10-06",
+        "raw_date": "06/Oct/2025"
+      },
+      "line_items": [
+        {
+          "serial_number": null,
+          "description": "Coal",
+          "hsn_sac": "27011920",
+          "quantity": "40.270",
+          "unit": "MT",
+          "rate": "5650.00",
+          "amount": "227526.00",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "9.00",
+          "amount": "77.30"
+        },
+        "sgst": {
+          "rate": null,
+          "amount": null
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": null,
+          "amount": null
+        },
+        "tcs": {
+          "rate": "1.000",
+          "amount": "4.80"
+        },
+        "total_tax": "54.60"
+      },
+      "totals": {
+        "taxable_amount": "525.50",
+        "subtotal": "525.50",
+        "round_off": null,
+        "grand_total": null,
+        "amount_in_words": "Rs. Fourty Thousand Nine Hundred Fifty Four And Sixty Paise Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ03BV6580",
+        "eway_bill_number": "642002903783",
+        "eway_bill_date": "2025-11-12",
+        "transporter_name": "Own Vehicle",
+        "lr_rr_number": "Coal & Cokes Private Limited L.R Dt.",
+        "dispatched_from": "Navlakhi Port",
+        "destination": "of",
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": "Details",
+        "account_number": null,
+        "ifsc": "UTIB0001541",
+        "branch": null
+      },
+      "e_invoice": {
+        "irn": null,
+        "ack_number": "162522593357703",
+        "ack_date": "2025-11-12"
+      },
+      "additional_fields": {
+        "payment_terms": "7 Days",
+        "job_order_no": "GJ/0484",
+        "cin": "PAN : AACCB2151L"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "severity": "warning",
+      "check": "taxable_amount_sum",
+      "message": "Line-item amounts sum to 227526.00 but the taxable amount is 525.50.",
+      "expected": "227526.00",
+      "found": "525.50",
+      "difference": "-227000.50"
+    },
+    {
+      "severity": "info",
+      "check": "missing_fields",
+      "message": "Returned as null because they could not be located: grand_total.",
+      "expected": null,
+      "found": null,
+      "difference": null
+    }
+  ]
+}

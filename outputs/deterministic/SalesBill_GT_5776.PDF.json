@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "SalesBill_GT_5776.PDF",
+    "page_count": 1,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,description,gst_percent,hsn,quantity,rate,serial,size",
+    "duration_ms": 588,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "GT/5776",
+      "invoice_date": "2025-08-13",
+      "raw_invoice_date": "13/08/2025",
+      "invoice_type": "DEBIT MEMO",
+      "document_title": "Debit Memo TAX INVOICE Original",
+      "place_of_supply": "Gujarat",
+      "reverse_charge": null,
+      "seller": {
+        "name": "ANGEL RESOURCES PRIVATE LIMITED",
+        "address": "OFFICE NO.711, R K WORLD TOWER, 150 FT RING ROAD, RAJKOT-360006",
+        "gstin": "24ABBCA6392E1ZU",
+        "pan": "ABBCA6392E",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "Sanmati Coal & Cokes Private Limited",
+        "address": "B 507,SYNERGY OPP COMMERCE HOUSE NR VODAPHONE, AHMEDABAD, Ahmedabad - 380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": null,
+        "email": null,
+        "phone": null
+      },
+      "consignee": null,
+      "purchase_order": {
+        "number": null,
+        "date": null,
+        "raw_date": null
+      },
+      "line_items": [
+        {
+          "serial_number": 1,
+          "description": "Coal",
+          "hsn_sac": "27011920",
+          "quantity": "43.770",
+          "unit": null,
+          "rate": "4375.00",
+          "amount": "191493.75",
+          "cgst_rate": null,
+          "cgst_amount": null,
+          "sgst_rate": null,
+          "sgst_amount": null,
+          "igst_rate": null,
+          "igst_amount": null
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "2.50",
+          "amount": "4787.34"
+        },
+        "sgst": {
+          "rate": "2.50",
+          "amount": "4787.34"
+        },
+        "igst": {
+          "rate": null,
+          "amount": null
+        },
+        "compensation_cess": {
+          "rate": null,
+          "amount": "17508.00"
+        },
+        "tcs": {
+          "rate": null,
+          "amount": "2185.76"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "191493.75",
+        "subtotal": "191493.75",
+        "round_off": "-0.19",
+        "grand_total": "220762.00",
+        "amount_in_words": "Two Lakh Twenty Thousand Seven Hundred Sixty Two Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ12BV1475",
+        "eway_bill_number": "671952879754",
+        "eway_bill_date": null,
+        "transporter_name": "SELF",
+        "lr_rr_number": "Qty",
+        "dispatched_from": null,
+        "destination": null,
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": null,
+        "account_number": "311630150000058",
+        "ifsc": "BKID0003116",
+        "branch": null
+      },
+      "e_invoice": {
+        "irn": null,
+        "ack_number": "162521647573223",
+        "ack_date": "2025-08-13"
+      },
+      "additional_fields": {
+        "payment_due_date": "premises.",
+        "udyam": "UDYAM-GJ-20-0212553"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": []
+}

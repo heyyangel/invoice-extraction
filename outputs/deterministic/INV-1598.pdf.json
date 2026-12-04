@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "method": "deterministic",
+    "filename": "INV-1598.pdf",
+    "page_count": 1,
+    "scanned_pages": [],
+    "text_source": "text_layer",
+    "layout_hint": "columns:amount,cgst,description,hsn,igst,quantity,rate,sgst,truck",
+    "duration_ms": 2800,
+    "model": null,
+    "warnings": []
+  },
+  "invoices": [
+    {
+      "invoice_number": "TESNAV0052501598",
+      "invoice_date": "2025-12-04",
+      "raw_invoice_date": "04/Dec/2025",
+      "invoice_type": "TAX INVOICE",
+      "document_title": "TAX INVOICE",
+      "place_of_supply": null,
+      "reverse_charge": null,
+      "seller": {
+        "name": "TARANJOT ENERGY SOLUTIONS PRIVATE LIMITED",
+        "address": "602, RAJHANS MONTESSA,DUMAS ROAD, MAGDALLA",
+        "gstin": "24AAHCT7415L1Z2",
+        "pan": "AAHCT7415L",
+        "state": "Gujarat",
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "buyer": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED",
+        "address": "B 507, SYNERGY OPP COMMERCE HOUSE NR VODAPHONE CORPORATE RO, PRAHLAD NAGAR AHMEDABAD, Ahmedabad, Gujarat 380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "consignee": {
+        "name": "SANMATI COAL & COKES PRIVATE LIMITED",
+        "address": "B 507, SYNERGY OPP COMMERCE HOUSE NR VODAPHONE CORPORATE R, PRAHLAD NAGAR AHMEDABAD, Ahmedabad, Gujarat 380015",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": null,
+        "state_code": "24",
+        "email": null,
+        "phone": null
+      },
+      "purchase_order": {
+        "number": "VERBAL",
+        "date": "2025-11-30",
+        "raw_date": "30/Nov/2025"
+      },
+      "line_items": [
+        {
+          "serial_number": null,
+          "description": "Steam (Non Coking) Coal (00mm-50mm)",
+          "hsn_sac": "27011920",
+          "quantity": "42.020",
+          "unit": null,
+          "rate": "5625.000",
+          "amount": "236363.00",
+          "cgst_rate": "9.0",
+          "cgst_amount": "21273.000",
+          "sgst_rate": "9.0",
+          "sgst_amount": "21273.000",
+          "igst_rate": "0.0",
+          "igst_amount": "0.000"
+        }
+      ],
+      "taxes": {
+        "cgst": {
+          "rate": "9.0",
+          "amount": "21273.000"
+        },
+        "sgst": {
+          "rate": "9.0",
+          "amount": "21273.000"
+        },
+        "igst": {
+          "rate": "0.0",
+          "amount": "0.000"
+        },
+        "compensation_cess": {
+          "rate": "0.00",
+          "amount": "0.00"
+        },
+        "tcs": {
+          "rate": "1.00",
+          "amount": "2789.00"
+        },
+        "total_tax": null
+      },
+      "totals": {
+        "taxable_amount": "236363.00",
+        "subtotal": "278909.00",
+        "round_off": null,
+        "grand_total": "281698.00",
+        "amount_in_words": "Rupees Two Lakh Eighty One Thousand Six Hundred Ninety Eight Only",
+        "currency": "INR"
+      },
+      "transport": {
+        "vehicle_number": "GJ18AZ3763",
+        "eway_bill_number": "642015652294",
+        "eway_bill_date": null,
+        "transporter_name": null,
+        "lr_rr_number": "NAV062501673 Del Cond :EX",
+        "dispatched_from": "NAVLAKHI To Ahmedabad",
+        "destination": null,
+        "dispatched_through": null,
+        "distance": null
+      },
+      "bank_details": {
+        "bank_name": "IRN QR",
+        "account_number": "50200085738933",
+        "ifsc": "HDFC0006679",
+        "branch": "Surat"
+      },
+      "e_invoice": {
+        "irn": "a93862a960a76d4d628503c3333295a6736608d64b17b9142e19a3cb1fe16c30",
+        "ack_number": "162522831606268",
+        "ack_date": null
+      },
+      "additional_fields": {
+        "challan_no": "NAV062501673 Del Cond :EX",
+        "quality": "and quantty",
+        "basic_rate": "(Per Mts)",
+        "cin": "ORIGINAL FOR RECIPIENT"
+      },
+      "source_pages": [
+        1
+      ]
+    }
+  ],
+  "validation": []
+}
