@@ -174,12 +174,14 @@ def extract_totals(doc: DocumentLayout) -> Totals:
 def _grand_total(doc: DocumentLayout) -> Optional[Decimal]:
     """The payable figure.
 
-    Several layouts print more than one candidate ("Total Invoice Amount"
-    before TCS, then "Total Amount" after). We prefer the most specific label,
-    and among equals the largest figure -- the payable total is never smaller
-    than an intermediate subtotal.
+    Several layouts print more than one candidate: one sample shows "Total
+    Invoice Amount 386408.00" (before TCS) and then "Total Amount 390273.00"
+    (after). Label specificity does not rank these correctly -- both captions
+    are equally specific -- so we take the largest, because the payable total
+    is by definition no smaller than any intermediate total on the same
+    invoice.
     """
-    candidates: list[tuple[int, Decimal]] = []
+    candidates: list[Decimal] = []
     for line in doc.lines:
         text = squeeze(line.text) or ""
         if not text:
@@ -190,17 +192,11 @@ def _grand_total(doc: DocumentLayout) -> Optional[Decimal]:
         amount = _amount_after_label(line, P.GRAND_TOTAL_LABELS)
         if amount is None or amount <= 0:
             continue
-        # Specificity: "grand total" and "total invoice value" beat "total amount".
-        specificity = {
-            "grand total": 3, "total invoice value": 3, "total invoice amount": 3,
-            "invoice total": 3, "bill amount": 2, "net payable": 3, "net amount": 2,
-        }.get(label, 1)
-        candidates.append((specificity, amount))
+        candidates.append(amount)
 
     if not candidates:
         return _bare_total_row(doc)
-    best = max(c[0] for c in candidates)
-    return max(amount for specificity, amount in candidates if specificity == best)
+    return max(candidates)
 
 
 def _bare_total_row(doc: DocumentLayout) -> Optional[Decimal]:

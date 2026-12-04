@@ -408,6 +408,13 @@ def _is_anchor_text(text: str) -> bool:
     return any(key == re.sub(r"[^a-z0-9]", "", a.lower()) for a in _ALL_ANCHORS)
 
 
+# "ORIGINAL FOR BUYER" / "DUPLICATE FOR TRANSPORTER" is the GST copy marker,
+# not a party heading -- but it does contain the word "Buyer".
+_COPY_MARKER_RE = re.compile(
+    r"(original|duplicate|triplicate|extra)\s+(for|copy)", re.IGNORECASE
+)
+
+
 def _score_party(party: Party, hit: LabelHit) -> float:
     """How convincingly a parsed block looks like a real party block.
 
@@ -415,6 +422,9 @@ def _score_party(party: Party, hit: LabelHit) -> float:
     rules layout-independent: whichever candidate actually yields a company
     name, a GSTIN and an address wins, regardless of which synonym matched.
     """
+    if _COPY_MARKER_RE.search(squeeze(hit.line.text) or ""):
+        return float("-inf")
+
     score = 0.0
     if party.name:
         score += 2.0
@@ -466,14 +476,15 @@ def _to_prefix_hits(doc: DocumentLayout) -> list[LabelHit]:
             # the next cell only when it follows closely, so a far-right
             # header column is never mistaken for the buyer's name.
             tail = [w for w in line.words[1:] if w.x1 <= x1 + 0.5]
-            if not tail and len(cells) > 1 and cells[1][1] - x1 < 40:
-                tail = [
-                    w for w in line.words
-                    if cells[1][1] - 0.5 <= w.x0 <= cells[1][2] + 0.5
-                ]
             value = squeeze(
                 re.sub(r"^[,:]\s*", "", " ".join(w.text for w in tail))
             )
+            # The separator may be the only thing sharing the "To" cell, with
+            # the name in the next one. Take it only when it follows closely,
+            # so a far-right header column is never read as the buyer's name.
+            if not value and len(cells) > 1 and cells[1][1] - x1 < 40:
+                value = squeeze(cells[1][0])
+
             hits.append(LabelHit(
                 line=line, page=page, label="to,",
                 label_x0=marker.x0, label_x1=marker.x1,

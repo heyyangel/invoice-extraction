@@ -69,10 +69,16 @@ def extract_purchase_order(doc: DocumentLayout) -> PurchaseOrder:
 
 
 def _po_validator(raw: str) -> Optional[str]:
-    token = squeeze(raw)
-    if not token:
+    text = squeeze(raw)
+    if not text:
         return None
-    token = token.split()[0].strip(" :,;")
+    words = text.split()
+    # A multi-word, digit-free string is prose, not an order reference. One
+    # sample form prints the buyer's name in its "Buyer's Order No" box; the
+    # honest answer there is null, not a company name.
+    if len(words) > 2 and not re.search(r"\d", text):
+        return None
+    token = words[0].strip(" :,;")
     if not token or token.lower() in {"dt", "dt.", "date", "-", ":"}:
         return None
     # "VERBAL" is a real, meaningful PO value on these invoices.

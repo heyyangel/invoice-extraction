@@ -6,7 +6,7 @@
     "scanned_pages": [],
     "text_source": "text_layer",
     "layout_hint": "columns:amount,quantity,rate,serial,truck",
-    "duration_ms": 1778,
+    "duration_ms": 3175,
     "model": null,
     "warnings": []
   },
@@ -30,11 +30,11 @@
         "phone": null
       },
       "buyer": {
-        "name": "GREEN GOLD GLOBAL RESOURCES PVT. LTD.",
-        "address": "212, Luxuria Trade Hub, Near VR Mall, New Magdalla, Surat – 394518",
-        "gstin": null,
-        "pan": "AAICG5558N",
-        "state": null,
+        "name": "SANMATI COAL & COKES PVT LTD.",
+        "address": "B - 507,Synergy Tower, Corporate Road,Prahlad Nagar",
+        "gstin": "24AARCS6957L1ZG",
+        "pan": "AARCS6957L",
+        "state": "Gujarat",
         "state_code": null,
         "email": null,
         "phone": null
@@ -98,7 +98,7 @@
         "taxable_amount": "351280.00",
         "subtotal": "351280.00",
         "round_off": null,
-        "grand_total": "386408.00",
+        "grand_total": "390273.00",
         "amount_in_words": "Rupees Three Lakh Ninety Thousand Two Hundred Seventy Three Only",
         "currency": "INR"
       },
@@ -138,22 +138,5 @@
       ]
     }
   ],
-  "validation": [
-    {
-      "severity": "warning",
-      "check": "grand_total_sum",
-      "message": "Taxable amount plus CGST, SGST, IGST, cess, TCS and round-off = 390273.00, but the printed grand total is 386408.00. Both values are reported as extracted; neither was altered.",
-      "expected": "390273.00",
-      "found": "386408.00",
-      "difference": "-3865.00"
-    },
-    {
-      "severity": "info",
-      "check": "missing_fields",
-      "message": "Returned as null because they could not be located: buyer_gstin.",
-      "expected": null,
-      "found": null,
-      "difference": null
-    }
-  ]
+  "validation": []
 }

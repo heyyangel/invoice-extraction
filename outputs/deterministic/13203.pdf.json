@@ -8,7 +8,7 @@
     ],
     "text_source": "ocr",
     "layout_hint": "columns:amount,description,hsn,quantity,rate,serial,unit",
-    "duration_ms": 107074,
+    "duration_ms": 82999,
     "model": null,
     "warnings": [
       "One or more pages were read by OCR; field accuracy is lower than for pages with a text layer."
@@ -21,31 +21,31 @@
       "raw_invoice_date": "12/Nov/2025",
       "invoice_type": "TAX INVOICE",
       "document_title": "TAX INVOICE",
-      "place_of_supply": "Private Limited",
+      "place_of_supply": "Limited",
       "reverse_charge": false,
       "seller": {
-        "name": "Place : Ahmedabad",
-        "address": "Reverse Charges : No, Order No. : VERBAL, Order Date : 06/Oct/2025, L.R No. : NA, L.R Dt. 12/Nov/2025, Truck No. GJ03BV6580, Job Order No. : GJ/0484, Transporter Own Vehicle, Payment Terms : 7 Days, CODE Qty Unit Rate Amount (Rs.), 27011920 40.270 MT 5650.00 227526.00, 40.27Φ MT 227526.00, Taxable Value 227525.50",
+        "name": "Balaji Malts Private Limited",
+        "address": "Works : Plot No E-280, NU-4,Sapna Nagar,Gandhidham,Kachchh, Gandhidham, - 370203",
         "gstin": "24AACCB2151L1ZY",
         "pan": "AACCB2151L",
         "state": null,
-        "state_code": null,
-        "email": null,
+        "state_code": "24",
+        "email": "balajimpl@gmail.com",
         "phone": null
       },
       "buyer": {
-        "name": "Coal & Cokes Private Limited",
-        "address": "Code : 24, : Gujarat",
+        "name": "Sanmati Coal & Cokes Private Limited",
+        "address": "B 5o7, Synergy Opp Commerce House NR Vodaphone Corporate Road, Prahalad Nagar, Ahmedabad (Gujarat), Supply To : Gujarat",
         "gstin": "24AARCS6957L1ZG",
         "pan": "AARCS6957L",
         "state": null,
-        "state_code": null,
+        "state_code": "24",
         "email": null,
         "phone": null
       },
       "consignee": {
         "name": "Sanmati Coal & Cokes Private Limited",
-        "address": "Ahmedabad Pin- 380015 (Gujarat), S. No. Description Of Goods HSN, Steam Coal, Total",
+        "address": "Ahmedabad Pin- 380015 (Gujarat)",
         "gstin": "24AARCS6957L1ZG",
         "pan": "AARCS6957L",
         "state": "Gujarat",
@@ -78,11 +78,11 @@
       "taxes": {
         "cgst": {
           "rate": "9.00",
-          "amount": "77.30"
+          "amount": "20477.30"
         },
         "sgst": {
-          "rate": null,
-          "amount": null
+          "rate": "9.00",
+          "amount": "20477.30"
         },
         "igst": {
           "rate": null,
@@ -94,15 +94,15 @@
         },
         "tcs": {
           "rate": "1.000",
-          "amount": "4.80"
+          "amount": "2684.80"
         },
-        "total_tax": "54.60"
+        "total_tax": "40954.60"
       },
       "totals": {
-        "taxable_amount": "525.50",
-        "subtotal": "525.50",
+        "taxable_amount": "227525.50",
+        "subtotal": "227525.50",
         "round_off": null,
-        "grand_total": null,
+        "grand_total": "271165.00",
         "amount_in_words": "Rs. Fourty Thousand Nine Hundred Fifty Four And Sixty Paise Only",
         "currency": "INR"
       },
@@ -111,15 +111,15 @@
         "eway_bill_number": "642002903783",
         "eway_bill_date": "2025-11-12",
         "transporter_name": "Own Vehicle",
-        "lr_rr_number": "Coal & Cokes Private Limited L.R Dt.",
+        "lr_rr_number": "Cokes Private Limited L.R Dt.",
         "dispatched_from": "Navlakhi Port",
-        "destination": "of",
+        "destination": "of Supply",
         "dispatched_through": null,
         "distance": null
       },
       "bank_details": {
         "bank_name": "Details",
-        "account_number": null,
+        "account_number": "910030035903751",
         "ifsc": "UTIB0001541",
         "branch": null
       },
@@ -131,29 +131,12 @@
       "additional_fields": {
         "payment_terms": "7 Days",
         "job_order_no": "GJ/0484",
-        "cin": "PAN : AACCB2151L"
+        "cin": "N0."
       },
       "source_pages": [
         1
       ]
     }
   ],
-  "validation": [
-    {
-      "severity": "warning",
-      "check": "taxable_amount_sum",
-      "message": "Line-item amounts sum to 227526.00 but the taxable amount is 525.50.",
-      "expected": "227526.00",
-      "found": "525.50",
-      "difference": "-227000.50"
-    },
-    {
-      "severity": "info",
-      "check": "missing_fields",
-      "message": "Returned as null because they could not be located: grand_total.",
-      "expected": null,
-      "found": null,
-      "difference": null
-    }
-  ]
+  "validation": []
 }

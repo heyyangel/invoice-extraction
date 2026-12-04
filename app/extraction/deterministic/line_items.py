@@ -188,9 +188,12 @@ def extract_line_items(page: PageLayout, header: TableHeader) -> list[LineItem]:
 
 
 def _item_is_meaningful(item: LineItem) -> bool:
+    """A row needs an identity (description/HSN) or a non-zero figure."""
+    if item.description or item.hsn_sac:
+        return True
     return any(
-        value is not None
-        for value in (item.description, item.hsn_sac, item.quantity, item.amount)
+        value is not None and value != 0
+        for value in (item.quantity, item.amount, item.rate)
     )
 
 

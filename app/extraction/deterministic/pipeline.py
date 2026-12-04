@@ -137,8 +137,11 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
     header_mod.apply_header(invoice, sub)
     invoice.seller, invoice.buyer, invoice.consignee = extract_parties(sub)
 
+    # Goods tables live on the invoice face. An annexure's "Goods Details"
+    # grid restates the same row without prices and would otherwise be
+    # emitted as a second, empty line item.
     collected: list[LineItem] = []
-    for page in pages:
+    for page in face_pages:
         table = items_mod.find_table_header(page)
         if table is None:
             continue
@@ -146,7 +149,7 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
     invoice.line_items = _dedupe_items(collected)
 
     truck_numbers: list[str] = []
-    for page in pages:
+    for page in face_pages:
         table = items_mod.find_table_header(page)
         if table is not None:
             truck_numbers.extend(items_mod.extract_truck_numbers(page, table))
