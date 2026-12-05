@@ -1,7 +1,7 @@
 """Goods-table extraction driven by the table's own header row.
 
-Rather than pdfplumber's ruling-line table finder -- which fails on the several
-sample layouts that draw no internal verticals -- we locate the *header row*
+Ruling-line table detection fails on the several sample layouts that draw no
+internal verticals, so instead we locate the *header row*
 ("Sl | Description of Goods | HSN/SAC | Quantity | Rate | per | Amount"),
 derive a column boundary from each header cell's x-extent, and then assign
 every word in the rows beneath to a column by its horizontal centre.
@@ -24,6 +24,10 @@ from app.schemas.invoice import LineItem
 
 # Minimum distinct canonical columns before we trust a row as a table header.
 _MIN_HEADER_COLUMNS = 3
+
+# Sentinel so a cached ``None`` ("this text is not a column") is distinguished
+# from "not cached yet".
+_MISSING = object()
 
 
 @dataclass(slots=True)
@@ -62,6 +66,11 @@ for _canonical, _synonyms in P.COLUMN_SYNONYMS.items():
         if len(_key) >= 3:
             _PREFIX_SYNONYMS.append((_key, _canonical))
 
+# Header detection calls this for every cell of every line, so results are
+# memoised. The key space is arbitrary document text rather than a fixed
+# vocabulary, so the cache is capped and simply stops growing once full --
+# the hot entries (real column captions) are inserted first.
+_MATCH_CACHE_LIMIT = 4096
 _match_cache: dict[str, Optional[str]] = {}
 
 
@@ -70,8 +79,9 @@ def _match_column(text: str) -> Optional[str]:
     key = normalize_key(fix_ligatures(text))
     if not key:
         return None
-    if key in _match_cache:
-        return _match_cache[key]
+    cached = _match_cache.get(key, _MISSING)
+    if cached is not _MISSING:
+        return cached
 
     result = _EXACT_SYNONYMS.get(key)
     if result is None:
@@ -80,7 +90,8 @@ def _match_column(text: str) -> Optional[str]:
             if key.startswith(synonym) or (len(key) >= 3 and synonym.startswith(key)):
                 result = canonical
                 break
-    _match_cache[key] = result
+    if len(_match_cache) < _MATCH_CACHE_LIMIT:
+        _match_cache[key] = result
     return result
 
 
@@ -233,13 +244,26 @@ def _cell(line: Line, header: TableHeader, key: str) -> Optional[str]:
 def _row_to_item(line: Line, header: TableHeader) -> LineItem:
     item = LineItem()
 
+    spill = ""
     serial = _cell(line, header, "serial")
     if serial:
         match = re.match(r"^(\d{1,3})\b", serial.strip())
         if match:
             item.serial_number = int(match.group(1))
+            # A narrow serial column catches the first word of the description
+            # when the description starts left of the header caption's band
+            # ("1 Imported" under "Sl"); carry the remainder across.
+            spill = serial.strip()[match.end():].strip()
+        else:
+            spill = serial.strip()
 
     description = _cell(line, header, "description")
+    if spill and description:
+        # Only ever *prepend* to a description the table already carries. A
+        # table whose serial column holds identifiers instead (e-way bill /
+        # container numbers, with the goods named in the header) must keep an
+        # empty description so the header backfill can supply the real one.
+        description = f"{spill} {description}".strip()
     if description:
         # A leading serial number bleeds into the description when the table
         # has no separate serial column.

@@ -144,18 +144,16 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> InvoiceDocument:
     # grid restates the same row without prices and would otherwise be
     # emitted as a second, empty line item.
     collected: list[LineItem] = []
+    truck_numbers: list[str] = []
     for page in face_pages:
         table = items_mod.find_table_header(page)
         if table is None:
             continue
         collected.extend(items_mod.extract_line_items(page, table))
+        # Some layouts carry the vehicle only inside the goods table, where a
+        # stacked "Truck"/"No" header defeats the normal label lookup.
+        truck_numbers.extend(items_mod.extract_truck_numbers(page, table))
     invoice.items = _dedupe_items(collected)
-
-    truck_numbers: list[str] = []
-    for page in face_pages:
-        table = items_mod.find_table_header(page)
-        if table is not None:
-            truck_numbers.extend(items_mod.extract_truck_numbers(page, table))
 
     _backfill_item_identity(invoice, face)
 

@@ -6,9 +6,10 @@ errors into responses. No extraction logic lives here.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, UploadFile
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from app.config import Settings, get_settings
 from app.errors import InvalidPDFError, InvoiceExtractionError, PayloadTooLargeError
@@ -56,10 +57,14 @@ async def _read_upload(file: UploadFile, settings: Settings) -> bytes:
 @router.get(
     "/",
     include_in_schema=False,
-    summary="Redirect to the interactive docs",
+    response_model=None,  # returns a file or a redirect, not a schema
+    summary="Single-page extraction UI",
 )
-def root() -> RedirectResponse:
-    """The API has no content at the root; send callers to the docs."""
+def root() -> FileResponse | RedirectResponse:
+    """Serve the single-page UI, falling back to the docs if it is absent."""
+    index = Path(__file__).resolve().parents[1] / "static" / "index.html"
+    if index.is_file():
+        return FileResponse(index, media_type="text/html")
     return RedirectResponse(url="/docs")
 
 

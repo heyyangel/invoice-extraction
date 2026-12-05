@@ -213,3 +213,55 @@ def test_meta_describes_the_source(no_ocr_settings):
     assert result.meta.ocr_pages == []
     assert result.meta.page_count == 1
     assert result.meta.duration_ms is not None
+
+
+def test_serial_column_spill_rejoins_the_description(no_ocr_settings):
+    """A narrow serial column catches the description's first word.
+
+    "Sl | 1 Imported | Coal" must read back as "Imported Coal", not "Coal".
+    """
+    doc = pipeline.extract(
+        read_sample("SalesBill_GT_12399.PDF"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.items[0].description == "Imported Coal"
+
+    doc = pipeline.extract(
+        read_sample("Sales_2775 SANMAT.pdf"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.items[0].description == "Imported Coal (Indonesia)"
+
+
+def test_identifier_serial_column_leaves_description_to_the_backfill(no_ocr_settings):
+    """Where the serial column holds e-way-bill ids, they must not become the
+    description -- the goods identity is printed in the header instead."""
+    doc = pipeline.extract(
+        read_sample("INVOICE3715.pdf"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.items[0].description == "Imported Coal"
+    assert doc.items[0].hsn_sac == "27011920"
+
+
+def test_letterhead_seller_stops_at_the_buyer_block(no_ocr_settings):
+    """The letterhead fallback must not run on into the buyer's details."""
+    doc = pipeline.extract(
+        read_sample("SalesBill_GT_12399.PDF"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.seller.name == "ANGEL RESOURCES PRIVATE LIMITED"
+    assert doc.seller.gstin != doc.buyer.gstin
+    assert "Invoice No" not in (doc.seller.name or "")
+
+
+def test_trailing_caption_is_trimmed_from_a_value(no_ocr_settings):
+    """"Distance 234 KM | Valid Upto ..." -- the next caption shares the row."""
+    doc = pipeline.extract(
+        read_sample("Sales_2775 SANMAT.pdf"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.transport.distance == "234 KM"
+
+
+def test_a_place_field_never_takes_a_company_name(no_ocr_settings):
+    doc = pipeline.extract(
+        read_sample("6934.pdf"), settings=no_ocr_settings
+    ).invoices[0]
+    assert doc.transport.dispatched_from == "Navlakhi Port"
+    assert doc.transport.destination == "Ahmedabad"

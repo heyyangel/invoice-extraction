@@ -8,7 +8,7 @@ from app.extraction.deterministic import patterns as P
 from app.extraction.deterministic.locator import (
     find_label, label_value, value_below, value_right_of,
 )
-from app.normalize.dates import find_date, normalize_date_field, to_iso
+from app.normalize.dates import find_date, to_iso
 from app.normalize.text import fix_ligatures, squeeze
 from app.pdf.layout import DocumentLayout
 from app.schemas.invoice import (

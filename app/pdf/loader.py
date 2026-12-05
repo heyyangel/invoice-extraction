@@ -120,13 +120,3 @@ def _ocr_page(
         for (x0, y0, x1, y1, text) in words_px
     ]
     return build_lines(scaled, page_number)
-
-
-def page_images(data: bytes, dpi: int = 150) -> list[bytes]:
-    """Render each page to PNG. Used by diagnostics, not by extraction."""
-    doc = pymupdf.open(stream=data, filetype="pdf")
-    try:
-        return [doc.load_page(i).get_pixmap(dpi=dpi).tobytes("png")
-                for i in range(doc.page_count)]
-    finally:
-        doc.close()

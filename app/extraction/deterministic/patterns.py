@@ -236,6 +236,20 @@ def looks_like_vehicle(token: str) -> bool:
 # value would be ("Buyer' Order No | Other References"). Without this check a
 # missing PO number silently becomes the string "Other".
 # --------------------------------------------------------------------------
+# Captions that routinely trail a *value* on the same visual row, because the
+# next field's caption shares the row: "Distance 234 KM | Valid Upto 09-Jun-25".
+# Deliberately a small, explicit set rather than the whole label vocabulary --
+# "Port" is a dispatch caption but is also the last word of "Navlakhi Port",
+# and trimming against every known label would eat it.
+TRAILING_CAPTIONS: tuple[str, ...] = (
+    "valid upto", "valid up to", "valid till",
+    "qty", "quantity", "l.r", "l.r no", "lr no", "lr.no", "l.r dt",
+    "dt", "dt.", "date", "time of removal", "removal of goods",
+    "date & time of removal of goods", "date and time of removal of goods",
+    "date & time of supply", "other references", "delivery note",
+    "e-way bill no", "state name", "place of supply", "mode/terms of payment",
+)
+
 _ALL_LABELS: tuple[str, ...] = tuple({
     label
     for group in (
@@ -256,10 +270,14 @@ _ALL_LABELS: tuple[str, ...] = tuple({
     "dispatch doc no", "despatch document no", "other amt",
     "mode/terms of payment", "per.inv.no", "per inv no", "dt", "date",
     "e-way bill no", "state name", "payment terms", "terms of payment",
-})
+} | set(TRAILING_CAPTIONS))
 
 
 _COMPACT_RE = re.compile(r"[^a-z0-9]+")
+
+_TRAILING_KEYS = frozenset(
+    _COMPACT_RE.sub("", c) for c in TRAILING_CAPTIONS
+)
 
 # Normalised once at import rather than per call.
 _LABEL_KEYS: frozenset[str] = frozenset(
@@ -276,6 +294,34 @@ def is_label_text(text: str) -> bool:
     if not key:
         return True
     return key in _LABEL_KEYS
+
+
+def trim_trailing_label(text: str) -> str:
+    """Drop a caption that trails a value on the same visual row.
+
+    "234 KM Valid Upto" is the distance followed by the *next* field's
+    caption. Only an exact caption match is removed, so a value that merely
+    ends in a common word is left alone.
+    """
+    value = (text or "").strip()
+    # Repeat: a row can run on through two captions at once, as in
+    # "L.R No. NAV0625 Dt." where both "L.R" and "Dt." trail the value.
+    for _ in range(3):
+        words = value.split()
+        trimmed = None
+        # Longest tail first, so "Date & Time of Removal Of Goods" beats the
+        # shorter "Removal of Goods" and the whole caption goes.
+        for take in range(min(7, len(words)), 0, -1):
+            if take >= len(words):
+                continue
+            tail = _COMPACT_RE.sub("", " ".join(words[-take:]).lower())
+            if tail in _TRAILING_KEYS:
+                trimmed = " ".join(words[:-take]).strip(" :,-")
+                break
+        if trimmed is None:
+            break
+        value = trimmed
+    return value
 
 
 def starts_with_label(text: str) -> bool:

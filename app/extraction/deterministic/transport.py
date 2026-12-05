@@ -5,7 +5,8 @@ import re
 from typing import Optional
 
 from app.extraction.deterministic import patterns as P
-from app.extraction.deterministic.locator import find_label, label_value, value_below, value_right_of
+from app.extraction.deterministic.locator import label_value
+from app.extraction.deterministic.parties import _COMPANY_SUFFIX
 from app.normalize.dates import find_date, to_iso
 from app.normalize.text import squeeze
 from app.pdf.layout import DocumentLayout
@@ -14,14 +15,33 @@ from app.schemas.invoice import Transport
 _PLACEHOLDER = {"na", "n/a", "nil", "none", "-", "--", ":", ""}
 
 
+# A value never begins with a connective -- "of Supply" is the tail of the
+# neighbouring caption "Place of Supply", not a destination.
+_FRAGMENT_RE = re.compile(r"^(?:of|to|and|or|no|dt)\b|^&", re.IGNORECASE)
+
+
 def _plain(raw: str) -> Optional[str]:
     value = squeeze(raw)
     if not value:
         return None
-    value = value.strip(" :,-")
-    if value.lower() in _PLACEHOLDER:
+    if _FRAGMENT_RE.match(value):
+        return None
+    value = P.trim_trailing_label(value).strip(" :,-")
+    if not value or value.lower() in _PLACEHOLDER:
         return None
     return value if len(value) <= 120 else value[:120]
+
+
+def _place(raw: str) -> Optional[str]:
+    """A dispatch point or destination is a place, never a company.
+
+    On boxed layouts the caption's column runs into the consignee block, and
+    without this guard "Destination" picks up the tail of the buyer's name.
+    """
+    value = _plain(raw)
+    if value and _COMPANY_SUFFIX.search(value):
+        return None
+    return value
 
 
 def _vehicle_validator(raw: str) -> Optional[str]:
@@ -50,12 +70,18 @@ def extract_transport(doc: DocumentLayout) -> Transport:
     transport.transporter_name = label_value(
         doc.pages, P.TRANSPORTER_LABELS, validator=_plain
     )
-    transport.lr_rr_number = label_value(doc.pages, P.LR_LABELS, validator=_plain)
+    # An LR / GR / challan number is an identifier, so it must carry a digit.
+    # Without that guard a neighbouring consignee name to the left of the
+    # caption is accepted as the number.
+    transport.lr_rr_number = label_value(
+        doc.pages, P.LR_LABELS,
+        validator=lambda r: (v if (v := _plain(r)) and any(c.isdigit() for c in v) else None),
+    )
     transport.dispatched_from = label_value(
-        doc.pages, P.DISPATCH_FROM_LABELS, validator=_plain
+        doc.pages, P.DISPATCH_FROM_LABELS, validator=_place
     )
     transport.destination = label_value(
-        doc.pages, P.DESTINATION_LABELS, validator=_plain
+        doc.pages, P.DESTINATION_LABELS, validator=_place
     )
     transport.dispatched_through = label_value(
         doc.pages, ("dispatched through", "despatched through"), validator=_plain

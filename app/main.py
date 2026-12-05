@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import install_exception_handlers, router
 from app.config import get_settings
@@ -30,6 +32,13 @@ def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, description=DESCRIPTION, version="1.0.0")
     app.include_router(router)
     install_exception_handlers(app)
+
+    # The single-page UI. Served from disk; it calls the same public endpoints
+    # as any other client, so it holds no extraction logic of its own.
+    static_dir = Path(__file__).parent / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
     return app
 
 
