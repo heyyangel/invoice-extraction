@@ -1,7 +1,7 @@
 """Goods-table extraction driven by the table's own header row.
 
-Rather than pdfplumber's ruling-line table finder -- which fails on the several
-sample layouts that draw no internal verticals -- we locate the *header row*
+Ruling-line table detection fails on the several sample layouts that draw no
+internal verticals, so instead we locate the *header row*
 ("Sl | Description of Goods | HSN/SAC | Quantity | Rate | per | Amount"),
 derive a column boundary from each header cell's x-extent, and then assign
 every word in the rows beneath to a column by its horizontal centre.
@@ -25,6 +25,10 @@ from app.schemas.invoice import LineItem
 # Minimum distinct canonical columns before we trust a row as a table header.
 _MIN_HEADER_COLUMNS = 3
 
+# Sentinel so a cached ``None`` ("this text is not a column") is distinguished
+# from "not cached yet".
+_MISSING = object()
+
 
 @dataclass(slots=True)
 class Column:
@@ -32,6 +36,9 @@ class Column:
     x0: float
     x1: float
     centre: float
+    # The header cell's own text. "Weight(MT)" and "Rate(PMT)" carry the unit
+    # of measure in the caption rather than in the data cells.
+    header_text: str = ""
 
 
 @dataclass(slots=True)
@@ -45,22 +52,47 @@ class TableHeader:
         return next((c for c in self.columns if c.key == key), None)
 
 
+# Built once at import: normalised synonym -> canonical column key, plus the
+# same pairs as a list for the prefix pass. Rebuilding these per header cell
+# cost more than the rest of table detection put together.
+_EXACT_SYNONYMS: dict[str, str] = {}
+_PREFIX_SYNONYMS: list[tuple[str, str]] = []
+for _canonical, _synonyms in P.COLUMN_SYNONYMS.items():
+    for _synonym in _synonyms:
+        _key = normalize_key(_synonym)
+        if not _key:
+            continue
+        _EXACT_SYNONYMS.setdefault(_key, _canonical)
+        if len(_key) >= 3:
+            _PREFIX_SYNONYMS.append((_key, _canonical))
+
+# Header detection calls this for every cell of every line, so results are
+# memoised. The key space is arbitrary document text rather than a fixed
+# vocabulary, so the cache is capped and simply stops growing once full --
+# the hot entries (real column captions) are inserted first.
+_MATCH_CACHE_LIMIT = 4096
+_match_cache: dict[str, Optional[str]] = {}
+
+
 def _match_column(text: str) -> Optional[str]:
     """Map a header cell's text to a canonical column key."""
     key = normalize_key(fix_ligatures(text))
     if not key:
         return None
-    for canonical, synonyms in P.COLUMN_SYNONYMS.items():
-        for synonym in synonyms:
-            if key == normalize_key(synonym):
-                return canonical
-    # Prefix match catches "Amount (Rs.)" and "Quantity(MT)".
-    for canonical, synonyms in P.COLUMN_SYNONYMS.items():
-        for synonym in synonyms:
-            syn = normalize_key(synonym)
-            if len(syn) >= 3 and (key.startswith(syn) or syn.startswith(key) and len(key) >= 3):
-                return canonical
-    return None
+    cached = _match_cache.get(key, _MISSING)
+    if cached is not _MISSING:
+        return cached
+
+    result = _EXACT_SYNONYMS.get(key)
+    if result is None:
+        # Prefix match catches "Amount (Rs.)" and "Quantity(MT)".
+        for synonym, canonical in _PREFIX_SYNONYMS:
+            if key.startswith(synonym) or (len(key) >= 3 and synonym.startswith(key)):
+                result = canonical
+                break
+    if len(_match_cache) < _MATCH_CACHE_LIMIT:
+        _match_cache[key] = result
+    return result
 
 
 def find_table_header(page: PageLayout) -> Optional[TableHeader]:
@@ -104,7 +136,9 @@ def _columns_from_line(line: Line) -> list[Column]:
     for text, x0, x1 in line.cells(gap=5.0):
         key = _match_column(text)
         if key and not any(c.key == key for c in columns):
-            columns.append(Column(key=key, x0=x0, x1=x1, centre=(x0 + x1) / 2))
+            columns.append(Column(
+                key=key, x0=x0, x1=x1, centre=(x0 + x1) / 2, header_text=text
+            ))
     return columns
 
 
@@ -123,7 +157,10 @@ def _resolve_bounds(columns: list[Column], page_width: float) -> list[Column]:
             page_width if index == len(columns) - 1
             else (column.x1 + columns[index + 1].x0) / 2
         )
-        resolved.append(Column(key=column.key, x0=left, x1=right, centre=column.centre))
+        resolved.append(Column(
+            key=column.key, x0=left, x1=right, centre=column.centre,
+            header_text=column.header_text,
+        ))
     return resolved
 
 
@@ -207,13 +244,26 @@ def _cell(line: Line, header: TableHeader, key: str) -> Optional[str]:
 def _row_to_item(line: Line, header: TableHeader) -> LineItem:
     item = LineItem()
 
+    spill = ""
     serial = _cell(line, header, "serial")
     if serial:
         match = re.match(r"^(\d{1,3})\b", serial.strip())
         if match:
             item.serial_number = int(match.group(1))
+            # A narrow serial column catches the first word of the description
+            # when the description starts left of the header caption's band
+            # ("1 Imported" under "Sl"); carry the remainder across.
+            spill = serial.strip()[match.end():].strip()
+        else:
+            spill = serial.strip()
 
     description = _cell(line, header, "description")
+    if spill and description:
+        # Only ever *prepend* to a description the table already carries. A
+        # table whose serial column holds identifiers instead (e-way bill /
+        # container numbers, with the goods named in the header) must keep an
+        # empty description so the header backfill can supply the real one.
+        description = f"{spill} {description}".strip()
     if description:
         # A leading serial number bleeds into the description when the table
         # has no separate serial column.
@@ -236,6 +286,17 @@ def _row_to_item(line: Line, header: TableHeader) -> LineItem:
     if unit_text and not item.unit:
         unit = P.UNIT_RE.search(unit_text)
         item.unit = unit.group(1).upper() if unit else (squeeze(unit_text) or None)
+
+    if item.unit is None:
+        # "Weight(MT)" / "Rate(PMT)" put the unit in the caption.
+        for key in ("quantity", "unit", "rate"):
+            column = header.column(key)
+            if column is None:
+                continue
+            found = P.UNIT_RE.search(column.header_text)
+            if found:
+                item.unit = found.group(1).upper()
+                break
 
     item.rate = parse_decimal(_strip_unit(_cell(line, header, "rate") or ""))
     item.amount = parse_decimal(_strip_unit(_cell(line, header, "amount") or ""))

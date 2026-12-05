@@ -2,10 +2,10 @@
 
 Two engines sit behind one interface:
 
-* **RapidOCR** (ONNX Runtime) -- pip-installable, no system dependency, and
-  returns per-word quadrilaterals, which is what the layout model wants.
-* **Tesseract** via pytesseract -- requires the binary on PATH; ``image_to_data``
-  gives per-word boxes.
+* **Tesseract** via pytesseract (preferred) -- requires the binary on PATH;
+  ``image_to_data`` gives per-word boxes with confidences.
+* **RapidOCR** (ONNX Runtime) -- pip-installable with no system dependency, so
+  the scanned path still works where Tesseract is not installed.
 
 Both return boxes in *image* pixel space; we scale back to PDF points so that
 OCR pages and text-layer pages are interchangeable downstream.
@@ -136,7 +136,10 @@ class TesseractEngine:
 
 
 _ENGINES = {"rapidocr": RapidOCREngine, "tesseract": TesseractEngine}
-_AUTO_ORDER = ("rapidocr", "tesseract")
+# Tesseract first: it is the project's nominated OCR engine. RapidOCR is
+# the fallback because it installs from pip with no system dependency,
+# which keeps the scanned path working where Tesseract is absent.
+_AUTO_ORDER = ("tesseract", "rapidocr")
 
 _cache: dict[str, Optional[OCREngine]] = {}
 

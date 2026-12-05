@@ -8,10 +8,12 @@ from app.extraction.deterministic import patterns as P
 from app.extraction.deterministic.locator import (
     find_label, label_value, value_below, value_right_of,
 )
-from app.normalize.dates import find_date, normalize_date_field, to_iso
+from app.normalize.dates import find_date, to_iso
 from app.normalize.text import fix_ligatures, squeeze
 from app.pdf.layout import DocumentLayout
-from app.schemas.invoice import BankDetails, EInvoice, Invoice, PurchaseOrder
+from app.schemas.invoice import (
+    BankDetails, EInvoice, InvoiceDocument, Payment, PurchaseOrder,
+)
 
 # An invoice number is alphanumeric with / - _ separators and at least one
 # digit. This rejects the labels and stray words a loose match would catch.
@@ -64,7 +66,7 @@ def extract_purchase_order(doc: DocumentLayout) -> PurchaseOrder:
     po.number = number
     raw_date = label_value(doc.pages, P.PO_DATE_LABELS, validator=_date_validator)
     if raw_date:
-        po.date, po.raw_date = to_iso(raw_date), raw_date
+        po.date, po.date_raw = to_iso(raw_date), raw_date
     return po
 
 
@@ -174,8 +176,6 @@ def extract_reverse_charge(doc: DocumentLayout) -> Optional[bool]:
 # ``Invoice.additional_fields`` rather than bloating the core schema.
 EXTRA_FIELD_LABELS: dict[str, tuple[str, ...]] = {
     "challan_no": ("challan no",),
-    "payment_terms": ("payment terms", "mode/terms of payment", "terms of payment"),
-    "payment_due_date": ("payment due date", "due date"),
     "vessel": ("vessel",),
     "quality": ("quality",),
     "so_number": ("so no", "sales order no"),
@@ -200,14 +200,36 @@ def extract_additional_fields(doc: DocumentLayout) -> dict[str, str]:
     return found
 
 
-def apply_header(invoice: Invoice, doc: DocumentLayout) -> None:
-    """Populate every header-level field on ``invoice`` in place."""
-    invoice.invoice_number = extract_invoice_number(doc)
-    invoice.invoice_date, invoice.raw_invoice_date = extract_invoice_date(doc)
-    invoice.document_title, invoice.invoice_type = extract_document_title(doc)
-    invoice.place_of_supply = extract_place_of_supply(doc)
-    invoice.reverse_charge = extract_reverse_charge(doc)
-    invoice.purchase_order = extract_purchase_order(doc)
-    invoice.e_invoice = extract_e_invoice(doc)
-    invoice.bank_details = extract_bank_details(doc)
-    invoice.additional_fields.update(extract_additional_fields(doc))
+PAYMENT_TERMS_LABELS = (
+    "payment terms", "mode/terms of payment", "terms of payment",
+    "mode of payment",
+)
+PAYMENT_DUE_LABELS = ("payment due date", "due date", "due on")
+
+
+def extract_payment(doc: DocumentLayout) -> Payment:
+    payment = Payment()
+    payment.terms = label_value(
+        doc.pages, PAYMENT_TERMS_LABELS,
+        validator=lambda r: squeeze(r.strip(" :")) or None,
+    )
+    raw_due = label_value(doc.pages, PAYMENT_DUE_LABELS, validator=_date_validator)
+    if raw_due:
+        payment.due_date, payment.due_date_raw = to_iso(raw_due), raw_due
+    return payment
+
+
+def apply_header(document: InvoiceDocument, doc: DocumentLayout) -> None:
+    """Populate every header-level field on ``document`` in place."""
+    info = document.invoice
+    info.number = extract_invoice_number(doc)
+    info.date, info.date_raw = extract_invoice_date(doc)
+    info.document_title, info.document_type = extract_document_title(doc)
+    info.place_of_supply = extract_place_of_supply(doc)
+    info.reverse_charge = extract_reverse_charge(doc)
+    info.purchase_order = extract_purchase_order(doc)
+
+    document.einvoice = extract_e_invoice(doc)
+    document.bank_details = extract_bank_details(doc)
+    document.payment = extract_payment(doc)
+    document.additional_fields.update(extract_additional_fields(doc))

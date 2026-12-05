@@ -89,7 +89,7 @@ def collect_gstins(doc: DocumentLayout) -> list[GstinHit]:
     return list(seen.values())
 
 
-def _is_terminator(line: Line, *, allow_first: bool = False) -> bool:
+def _is_terminator(line: Line) -> bool:
     text = squeeze(line.text) or ""
     low = fix_ligatures(text).lower().strip()
     if not low:
@@ -110,7 +110,7 @@ def _is_table_header(line: Line) -> bool:
     return len(keys) >= 2
 
 
-def _party_from_lines(lines: list[Line], doc_gstins: list[GstinHit]) -> Party:
+def _party_from_lines(lines: list[Line]) -> Party:
     """Parse a party block: name, address lines, and embedded identifiers."""
     party = Party()
     texts = [squeeze(ln.text) or "" for ln in lines]
@@ -343,7 +343,7 @@ def _fallback_buyer(doc: DocumentLayout, seller: Party) -> Optional[Party]:
             if len(block) >= 12:
                 break
 
-        party = _party_from_lines(block, [])
+        party = _party_from_lines(block)
         if party.name or party.gstin:
             return party
     return None
@@ -367,8 +367,15 @@ def _signature_name(doc: DocumentLayout) -> Optional[str]:
     return best
 
 
-def _letterhead_party(page: PageLayout, doc_gstins: list[GstinHit]) -> Party:
-    """Seller fallback: the letterhead block above the document title."""
+def _letterhead_party(page: PageLayout) -> Party:
+    """Seller fallback: the letterhead block above the document title.
+
+    Clipped to its own column. On boxed layouts the company name shares a
+    visual row with the header grid to its right ("HONESTFALCON RESOURCES PVT
+    LTD  |  Invoice No.  |  e-Way Bill No.  |  Dated"), and without clipping
+    those captions and their values end up inside the seller's name and
+    address.
+    """
     title_y = page.height
     for line in page.lines:
         if P.DOC_TITLE_RE.search(fix_ligatures(line.text) or ""):
@@ -376,23 +383,59 @@ def _letterhead_party(page: PageLayout, doc_gstins: list[GstinHit]) -> Party:
             break
 
     header = [ln for ln in page.lines if ln.mid_y < title_y]
-    if not header:
-        header = page.lines[:8]
+    if len(header) < 3:
+        # The title banner can be the very first row; fall back to the top of
+        # the page and let the company-name search locate the block.
+        header = page.lines[:20]
 
-    # The name is the first line that reads like a company; everything from
-    # there to the title is the address and identifiers.
     start = 0
+    right = page.width
     for index, line in enumerate(header):
-        text = squeeze(line.text) or ""
+        cells = line.cells(gap=10.0)
+        if not cells:
+            continue
+        text = squeeze(cells[0][0]) or ""
         if _COMPANY_SUFFIX.search(text) and not _NAME_REJECT.match(text):
             start = index
+            for _cell_text, x0, _x1 in cells[1:]:
+                if x0 > cells[0][2] + 25:
+                    right = x0 - 2
+                    break
             break
-    return _party_from_lines(header[start:start + 12], doc_gstins)
+
+    # When no document title was found the window above is the whole page, so
+    # the first party caption below the letterhead ("Buyer", "Bill To") is the
+    # real end of the block -- without this stop the letterhead swallows the
+    # buyer's address and GSTIN.
+    top_y = header[start].mid_y if start < len(header) else 0.0
+    stop_y = min(
+        (hit.mid_y for hit in _anchor_positions(page) if hit.mid_y > top_y + 1),
+        default=page.height,
+    )
+
+    block: list[Line] = []
+    for line in header[start:start + 12]:
+        if line.mid_y >= stop_y or _is_terminator(line):
+            break
+        spans = [
+            (x0, x1) for _t, x0, x1 in line.cells(gap=10.0) if x0 <= right
+        ]
+        words = [
+            w for w in line.words
+            if any(a - 0.5 <= w.x0 <= b + 0.5 for a, b in spans)
+        ]
+        if words:
+            block.append(Line(words=words, page_number=line.page_number))
+    return _party_from_lines(block)
 
 
 def _anchor_positions(page: PageLayout) -> list[LabelHit]:
     """Every party anchor on a page, used to derive column boundaries."""
-    return find_label([page], _ALL_ANCHORS, all_per_line=True)
+    hits = page.cache.get("party_anchors")
+    if hits is None:
+        hits = find_label([page], _ALL_ANCHORS, all_per_line=True)
+        page.cache["party_anchors"] = hits
+    return hits
 
 
 _ALL_ANCHORS = tuple(
@@ -496,7 +539,6 @@ def _to_prefix_hits(doc: DocumentLayout) -> list[LabelHit]:
 def _best_party(
     doc: DocumentLayout,
     anchors: tuple[str, ...],
-    gstins: list[GstinHit],
     extra_hits: Optional[list[LabelHit]] = None,
 ) -> tuple[Optional[Party], Optional[LabelHit]]:
     """Evaluate every anchor hit and return the best-scoring party block."""
@@ -504,7 +546,7 @@ def _best_party(
     best: tuple[float, Optional[Party], Optional[LabelHit]] = (float("-inf"), None, None)
     for hit in hits:
         try:
-            party = _party_from_lines(_anchor_block(hit, doc), gstins)
+            party = _party_from_lines(_anchor_block(hit, doc))
         except Exception:  # noqa: BLE001 - a bad candidate is just a bad score
             continue
         score = _score_party(party, hit)
@@ -541,10 +583,10 @@ def extract_parties(doc: DocumentLayout) -> tuple[Party, Party, Optional[Party]]
     first = doc.pages[0]
 
     buyer, buyer_hit = _best_party(
-        doc, P.BUYER_ANCHORS, gstins, extra_hits=_to_prefix_hits(doc)
+        doc, P.BUYER_ANCHORS, extra_hits=_to_prefix_hits(doc)
     )
-    consignee, consignee_hit = _best_party(doc, P.CONSIGNEE_ANCHORS, gstins)
-    seller, seller_hit = _best_party(doc, P.SELLER_ANCHORS, gstins)
+    consignee, consignee_hit = _best_party(doc, P.CONSIGNEE_ANCHORS)
+    seller, _seller_hit = _best_party(doc, P.SELLER_ANCHORS)
 
     # Buyer and consignee anchors can resolve to the same physical block when
     # a layout labels it only once; keep the buyer and drop the duplicate.
@@ -555,7 +597,7 @@ def extract_parties(doc: DocumentLayout) -> tuple[Party, Party, Optional[Party]]
     ):
         consignee, consignee_hit = None, None
 
-    letterhead = _letterhead_party(first, gstins)
+    letterhead = _letterhead_party(first)
     signature_name = _signature_name(doc)
 
     # The letterhead probe can latch onto an e-invoice header box that sits

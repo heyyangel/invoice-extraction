@@ -23,10 +23,13 @@ from app.extraction.deterministic import patterns as P
 from app.extraction.deterministic.parties import extract_parties
 from app.extraction.deterministic.totals import extract_taxes, extract_totals
 from app.extraction.deterministic.transport import extract_transport
+from app.extraction.deterministic.locator import label_value
 from app.normalize.text import fix_ligatures, squeeze
 from app.pdf.layout import DocumentLayout, PageLayout
 from app.pdf.loader import load_document
-from app.schemas.invoice import ExtractionMeta, ExtractionResult, Invoice, LineItem
+from app.schemas.invoice import (
+    ExtractionMeta, ExtractionResult, InvoiceDocument, LineItem,
+)
 from app.validation.financial import validate_invoice
 
 logger = logging.getLogger(__name__)
@@ -120,8 +123,8 @@ def _dedupe_items(items: list[LineItem]) -> list[LineItem]:
     return out
 
 
-def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
-    """Build one :class:`Invoice` from the pages that belong to it."""
+def extract_invoice_from_pages(pages: list[PageLayout]) -> InvoiceDocument:
+    """Build one :class:`InvoiceDocument` from the pages that belong to it."""
     sub = DocumentLayout(pages=pages)
 
     # An e-way-bill annexure restates the same figures under different
@@ -132,7 +135,7 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
     face_pages = [page for page in pages if not _is_annexure(page)] or pages
     face = DocumentLayout(pages=face_pages)
 
-    invoice = Invoice()
+    invoice = InvoiceDocument()
 
     header_mod.apply_header(invoice, sub)
     invoice.seller, invoice.buyer, invoice.consignee = extract_parties(sub)
@@ -141,18 +144,18 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
     # grid restates the same row without prices and would otherwise be
     # emitted as a second, empty line item.
     collected: list[LineItem] = []
+    truck_numbers: list[str] = []
     for page in face_pages:
         table = items_mod.find_table_header(page)
         if table is None:
             continue
         collected.extend(items_mod.extract_line_items(page, table))
-    invoice.line_items = _dedupe_items(collected)
+        # Some layouts carry the vehicle only inside the goods table, where a
+        # stacked "Truck"/"No" header defeats the normal label lookup.
+        truck_numbers.extend(items_mod.extract_truck_numbers(page, table))
+    invoice.items = _dedupe_items(collected)
 
-    truck_numbers: list[str] = []
-    for page in face_pages:
-        table = items_mod.find_table_header(page)
-        if table is not None:
-            truck_numbers.extend(items_mod.extract_truck_numbers(page, table))
+    _backfill_item_identity(invoice, face)
 
     invoice.taxes = extract_taxes(face)
     invoice.totals = extract_totals(face)
@@ -167,7 +170,39 @@ def extract_invoice_from_pages(pages: list[PageLayout]) -> Invoice:
     return invoice
 
 
-def _backfill(invoice: Invoice) -> None:
+def _backfill_item_identity(invoice: InvoiceDocument, face: DocumentLayout) -> None:
+    """Fill item description / HSN from header fields where the table has none.
+
+    One layout family lists e-way-bill movements in its table (S.No, E-Way
+    Bill No., Truck No, Weight, Rate, Amount) and prints the goods identity
+    once in the header as "Description : Imported Coal" and
+    "HSN Code : 27011920". Copying a value the document printed elsewhere is
+    still source data, so this stays on the extraction side of the line --
+    unlike arithmetic, which belongs in validation.
+    """
+    if not invoice.items:
+        return
+    if any(item.description or item.hsn_sac for item in invoice.items):
+        return
+
+    description = label_value(
+        face.pages, P.GOODS_DESCRIPTION_LABELS,
+        validator=lambda r: squeeze(r.strip(" :")) or None,
+        allow_below=False,
+    )
+    hsn = label_value(
+        face.pages, P.HSN_LABELS,
+        validator=lambda r: (m.group(1) if (m := P.HSN_RE.search(r)) else None),
+    )
+    if description and len(description) > 120:
+        description = None
+
+    for item in invoice.items:
+        item.description = item.description or description
+        item.hsn_sac = item.hsn_sac or hsn
+
+
+def _backfill(invoice: InvoiceDocument) -> None:
     """Fill gaps using values already extracted -- never by arithmetic.
 
     Copying a figure the document printed elsewhere is still source data; a
@@ -177,8 +212,8 @@ def _backfill(invoice: Invoice) -> None:
     # Order matters. A single goods row's own amount is a better stand-in for
     # the taxable value than a "Gross Value" subtotal, which in several layouts
     # is printed *after* GST and would overstate the taxable base.
-    if totals.taxable_amount is None and len(invoice.line_items) == 1:
-        totals.taxable_amount = invoice.line_items[0].amount
+    if totals.taxable_amount is None and len(invoice.items) == 1:
+        totals.taxable_amount = invoice.items[0].amount
     if totals.taxable_amount is None and totals.subtotal is not None:
         totals.taxable_amount = totals.subtotal
     if totals.subtotal is None and totals.taxable_amount is not None:
@@ -193,13 +228,13 @@ def _backfill(invoice: Invoice) -> None:
         if target.amount is not None:
             continue
         amounts = [
-            getattr(item, f"{source}_amount") for item in invoice.line_items
+            getattr(item, f"{source}_amount") for item in invoice.items
             if getattr(item, f"{source}_amount") is not None
         ]
         if amounts:
             target.amount = sum(amounts)
         rates = [
-            getattr(item, f"{source}_rate") for item in invoice.line_items
+            getattr(item, f"{source}_rate") for item in invoice.items
             if getattr(item, f"{source}_rate") is not None
         ]
         if rates and target.rate is None:
@@ -217,7 +252,7 @@ def extract(
 
     doc = load_document(data, filename=filename, settings=settings)
 
-    invoices: list[Invoice] = []
+    invoices: list[InvoiceDocument] = []
     warnings: list[str] = []
     for pages in group_pages(doc):
         try:
@@ -244,7 +279,7 @@ def extract(
         method="deterministic",
         filename=filename,
         page_count=doc.page_count,
-        scanned_pages=doc.ocr_pages,
+        ocr_pages=doc.ocr_pages,
         text_source=doc.text_source,
         layout_hint=_layout_hint(doc),
         duration_ms=int((time.perf_counter() - started) * 1000),
